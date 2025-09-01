@@ -12,6 +12,7 @@ import { RiskAssessmentStep } from '@/components/risk-assessment-step';
 import { PortfolioStep } from '@/components/portfolio-step';
 import { ResultsDisplay } from '@/components/results-display';
 import { Card, CardContent } from '@/components/ui/card';
+import { Form } from '@/components/ui/form';
 import { Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
@@ -101,11 +102,13 @@ export function WealthAdvisor() {
             {['profile', 'risk', 'portfolio'].includes(currentStep) && (
               <div className="w-full">
                 <Stepper steps={steps} currentStep={stepIndex} />
-                <form onSubmit={form.handleSubmit(processForm)} className="mt-8">
-                  {currentStep === 'profile' && <UserProfileStep form={form} onNext={nextStep} />}
-                  {currentStep === 'risk' && <RiskAssessmentStep form={form} onBack={prevStep} onNext={nextStep} />}
-                  {currentStep === 'portfolio' && <PortfolioStep form={form} onBack={prevStep} isSubmitting={isPending} />}
-                </form>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(processForm)} className="mt-8">
+                    {currentStep === 'profile' && <UserProfileStep form={form} onNext={nextStep} />}
+                    {currentStep === 'risk' && <RiskAssessmentStep form={form} onBack={prevStep} onNext={nextStep} />}
+                    {currentStep === 'portfolio' && <PortfolioStep form={form} onBack={prevStep} isSubmitting={isPending} />}
+                  </form>
+                </Form>
               </div>
             )}
           </>
