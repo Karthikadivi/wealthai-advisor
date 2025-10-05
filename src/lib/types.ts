@@ -25,16 +25,16 @@ export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommenda
 export const wealthWisdomSchema = z.object({
   goals: z.array(z.string()).min(1, "Please select at least one goal."),
   country: z.string({ required_error: "Please select your country of residence." }).min(1, "Please enter your country of residence."),
-  age: z.coerce.number().int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
+  age: z.coerce.number({ required_error: "Please select your age." }).int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
   firstName: z.string().min(1, "Please enter your first name."),
   netWorth: z.string({ required_error: "Please select your estimated net worth." }),
   currency: z.string(),
   incomeType: z.enum(['Annual', 'Monthly']),
-  income: z.coerce.number().min(0, "Income cannot be negative."),
+  income: z.coerce.number({ required_error: "Please enter your income." }).min(0, "Income cannot be negative."),
   investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
     errorMap: () => ({ message: "Please select an investment goal." }),
   }),
-  riskTolerance: z.number().min(1, "Please select a risk preference.").max(5),
+  riskTolerance: z.coerce.number({ required_error: "Please select your risk appetite." }).min(1, "Please select a risk preference.").max(5),
   comfortWithMarketFluctuations: z.number().min(1).max(5),
   mutualFunds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
   sips: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
@@ -75,5 +75,3 @@ export const FinancialNewsOutputSchema = z.object({
 });
 
 export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;
-
-    
