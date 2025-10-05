@@ -19,20 +19,6 @@ interface UserProfileStepProps {
 export function UserProfileStep({ form, onBack, onNext }: UserProfileStepProps) {
   return (
     <div className="space-y-6">
-      <FormField
-        control={form.control}
-        name="age"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Age</FormLabel>
-            <FormControl>
-              <Input type="number" placeholder="e.g., 30" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
        <div className="space-y-2">
          <FormField
           control={form.control}
@@ -113,3 +99,5 @@ export function UserProfileStep({ form, onBack, onNext }: UserProfileStepProps) 
     </div>
   );
 }
+
+    
