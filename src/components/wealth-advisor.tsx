@@ -1,128 +1,149 @@
+
 "use client";
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { wealthWisdomSchema, type WealthWisdomForm, type RecommendationResult } from '@/lib/types';
-import { getRecommendations } from '@/lib/actions';
 import { Stepper } from '@/components/stepper';
 import { IntroductionStep } from '@/components/introduction-step';
 import { UserProfileStep } from '@/components/user-profile-step';
 import { RiskAssessmentStep } from '@/components/risk-assessment-step';
 import { PortfolioStep } from '@/components/portfolio-step';
 import { ResultsDisplay } from '@/components/results-display';
-import { Card, CardContent } from '@/components/ui/card';
+import { getRecommendations } from '@/lib/actions';
+import { wealthWisdomSchema, type WealthWisdomForm, type RecommendationResult } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
-import { Loader2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-
-type Step = 'introduction' | 'profile' | 'risk' | 'portfolio' | 'results';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const steps = [
-  { id: 'profile', name: 'Your Profile' },
-  { id: 'risk', name: 'Risk Appetite' },
-  { id: 'portfolio', name: 'Your Portfolio' },
+  { id: '01', name: 'User Profile' },
+  { id: '02', name: 'Risk Appetite' },
+  { id: '03', name: 'Current Portfolio' },
+  { id: '04', name: 'Get Plan' },
 ];
 
 export function WealthAdvisor() {
-  const [currentStep, setCurrentStep] = useState<Step>('introduction');
+  const [currentStep, setCurrentStep] = useState(0);
   const [results, setResults] = useState<RecommendationResult | null>(null);
-  const [formData, setFormData] = useState<WealthWisdomForm | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<WealthWisdomForm>({
     resolver: zodResolver(wealthWisdomSchema),
-    mode: 'onChange',
     defaultValues: {
-      age: 25,
+      age: undefined,
+      income: undefined,
       incomeType: 'Annual',
-      income: 500000,
       investmentGoal: undefined,
       riskTolerance: 3,
       comfortWithMarketFluctuations: 3,
-      mutualFunds: 0,
-      sips: 0,
-      fds: 0,
+      mutualFunds: undefined,
+      sips: undefined,
+      fds: undefined
     },
   });
 
-  const processForm = (data: WealthWisdomForm) => {
-    startTransition(async () => {
-      const processedData = {
-        ...data,
-        annualIncome: data.incomeType === 'Monthly' ? data.income * 12 : data.income,
-      };
-      setFormData(processedData);
-      const result = await getRecommendations(processedData);
-      if (result.success && result.data) {
-        setResults(result.data);
-        setCurrentStep('results');
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Error",
-          description: result.error || "An unknown error occurred.",
-        });
-      }
-    });
-  };
-
-  const nextStep = async () => {
+  const handleNext = async () => {
     let fieldsToValidate: (keyof WealthWisdomForm)[] = [];
-    if (currentStep === 'profile') fieldsToValidate = ['age', 'income', 'investmentGoal', 'incomeType'];
-    if (currentStep === 'risk') fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
-
+    if (currentStep === 1) fieldsToValidate = ['age', 'income', 'investmentGoal'];
+    if (currentStep === 2) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    
     const isValid = await form.trigger(fieldsToValidate);
-    if (!isValid) return;
-
-    if (currentStep === 'profile') setCurrentStep('risk');
-    else if (currentStep === 'risk') setCurrentStep('portfolio');
+    if (isValid) {
+      setCurrentStep(prev => prev + 1);
+    }
   };
 
-  const prevStep = () => {
-    if (currentStep === 'portfolio') setCurrentStep('risk');
-    else if (currentStep === 'risk') setCurrentStep('profile');
-  };
+  const handleBack = () => setCurrentStep(prev => prev - 1);
 
-  const restart = () => {
-    form.reset();
+  const onSubmit = async (data: WealthWisdomForm) => {
+    setIsSubmitting(true);
+    const result = await getRecommendations(data);
+    if (result.success) {
+      setResults(result.data);
+      setCurrentStep(prev => prev + 1);
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Error Generating Plan",
+        description: result.error || "There was a problem generating your investment plan.",
+      });
+    }
+    setIsSubmitting(false);
+  };
+  
+  const onRestart = () => {
+    setCurrentStep(0);
     setResults(null);
-    setFormData(null);
-    setCurrentStep('introduction');
+    form.reset();
+  }
+
+  const renderStepContent = () => {
+    if (results) {
+        return <ResultsDisplay results={results} formData={form.getValues()} onRestart={onRestart}/>
+    }
+    if (isSubmitting && currentStep === 4) {
+      return (
+        <div className="w-full space-y-6">
+          <div className="text-center">
+            <h2 className="text-3xl font-bold font-headline">Crafting Your Personalized Plan...</h2>
+            <p className="text-muted-foreground mt-2">Our AI advisors are analyzing your profile to build the best strategy.</p>
+          </div>
+          <Skeleton className="h-[400px] w-full" />
+          <Skeleton className="h-[300px] w-full" />
+        </div>
+      )
+    }
+
+    switch (currentStep) {
+      case 0:
+        return <IntroductionStep onNext={() => setCurrentStep(1)} />;
+      case 1:
+        return <UserProfileStep form={form} onNext={handleNext} />;
+      case 2:
+        return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+      case 3:
+        return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
+      default:
+        return null;
+    }
   };
 
-  const stepIndex = steps.findIndex(s => s.id === currentStep);
+  const getStepTitle = () => {
+    if (currentStep === 0) return "Welcome to WealthAI Advisor";
+    if (results) return "Your Results";
+    return steps[currentStep-1]?.name;
+  }
+
+  const getStepDescription = () => {
+    if (currentStep === 0) return "Let's build your wealth wisdom together.";
+    if (results) return "A personalized plan generated by our AI";
+    if(currentStep === 1) return "Tell us about yourself to get started.";
+    if(currentStep === 2) return "Help us understand your comfort with investment risks.";
+    if(currentStep === 3) return "Let us know about your existing investments.";
+    return ""
+  }
+
 
   return (
-    <Card className="w-full max-w-4xl shadow-xl border-none">
-      <CardContent className="p-2 sm:p-6 min-h-[550px] flex flex-col justify-center">
-        {isPending && currentStep !== 'results' ? (
-          <div className="flex flex-col items-center justify-center text-center gap-4">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <h2 className="text-xl font-semibold">Generating Your Plan...</h2>
-            <p className="text-muted-foreground">Our AI advisors are crafting your personalized strategy.</p>
+    <Card className="w-full max-w-4xl mx-auto my-8">
+      <CardHeader>
+        {currentStep > 0 && !results && (
+          <div className="mb-8">
+            <Stepper steps={steps} currentStep={currentStep -1} />
           </div>
-        ) : (
-          <>
-            {currentStep === 'introduction' && <IntroductionStep onNext={() => setCurrentStep('profile')} />}
-            {currentStep === 'results' && results && formData && <ResultsDisplay results={results} formData={formData} onRestart={restart} />}
-            {['profile', 'risk', 'portfolio'].includes(currentStep) && (
-              <div className="w-full">
-                <Stepper steps={steps} currentStep={stepIndex} />
-                <div className="mt-8">
-                  <Form {...form}>
-                    <form onSubmit={form.handleSubmit(processForm)}>
-                      {currentStep === 'profile' && <UserProfileStep form={form} onNext={nextStep} />}
-                      {currentStep === 'risk' && <RiskAssessmentStep form={form} onBack={prevStep} onNext={nextStep} />}
-                      {currentStep === 'portfolio' && <PortfolioStep form={form} onBack={prevStep} isSubmitting={isPending} />}
-                    </form>
-                  </Form>
-                </div>
-              </div>
-            )}
-          </>
         )}
+        <CardTitle>{getStepTitle()}</CardTitle>
+        <CardDescription>{getStepDescription()}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            {renderStepContent()}
+          </form>
+        </Form>
       </CardContent>
     </Card>
   );
