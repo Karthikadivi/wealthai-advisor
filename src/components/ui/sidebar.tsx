@@ -37,6 +37,16 @@ export const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const isMobile = useIsMobile()
   const { isOpen, setIsOpen } = useSidebar()
 
+  // Avoid rendering on the server to prevent hydration mismatch
+  if (isMobile === null) {
+    return (
+       <Button variant="ghost" size="icon" className="md:hidden">
+        <Menu />
+        <span className="sr-only">Toggle Menu</span>
+      </Button>
+    )
+  }
+  
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
