@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 const RecommendedSchemeSchema = z.object({
@@ -26,6 +27,8 @@ export const wealthWisdomSchema = z.object({
   country: z.string({ required_error: "Please select your country of residence." }).min(1, "Please enter your country of residence."),
   age: z.coerce.number().int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
   firstName: z.string().min(1, "Please enter your first name."),
+  netWorth: z.string({ required_error: "Please select your estimated net worth." }),
+  currency: z.string(),
   incomeType: z.enum(['Annual', 'Monthly']),
   income: z.coerce.number().min(0, "Income cannot be negative."),
   investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
@@ -72,3 +75,5 @@ export const FinancialNewsOutputSchema = z.object({
 });
 
 export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;
+
+    
