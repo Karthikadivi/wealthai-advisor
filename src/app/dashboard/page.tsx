@@ -4,11 +4,11 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Milestone, Search, Bell, HelpCircle } from 'lucide-react';
+import { Milestone, Search, Bell, HelpCircle, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Sidebar, SidebarProvider } from '@/components/ui/sidebar';
+import { Sidebar, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Stepper } from '@/components/stepper';
 import { IntroductionStep } from '@/components/introduction-step';
 import { UserProfileStep } from '@/components/user-profile-step';
@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RetirementPlanner } from '@/components/retirement-planner';
 import { ExploreTab } from '@/components/explore-tab';
 import { SidebarContent } from '@/components/sidebar-content';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const steps = [
   { id: '01', name: 'User Profile' },
@@ -32,6 +33,50 @@ const steps = [
   { id: '03', name: 'Current Portfolio' },
   { id: '04', name: 'Get Plan' },
 ];
+
+const Header = () => {
+  const { isOpen, setIsOpen } = useSidebar();
+  return (
+     <header className="flex items-center justify-between p-4 border-b">
+        <div className="flex items-center gap-4">
+          <div className="md:hidden">
+            <Sheet open={isOpen} onOpenChange={setIsOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0">
+                <SidebarContent />
+              </SheetContent>
+            </Sheet>
+          </div>
+          <Milestone className="h-8 w-8 text-primary hidden sm:block" />
+          <h1 className="text-xl font-bold">WealthAI Advisor</h1>
+        </div>
+        
+        <div className="flex-1 max-w-md hidden lg:block">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search FAQs, securities, or ask AI..." className="pl-9" />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon">
+            <Bell className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon">
+            <HelpCircle className="h-5 w-5" />
+          </Button>
+          <Avatar>
+            <AvatarFallback>K</AvatarFallback>
+          </Avatar>
+        </div>
+      </header>
+  )
+}
 
 
 export default function DashboardPage() {
@@ -202,35 +247,7 @@ export default function DashboardPage() {
         </Sidebar>
         
         <div className="flex-1 flex flex-col">
-          <header className="flex items-center justify-between p-4 border-b">
-            <div className="flex items-center gap-4">
-              <Sidebar>
-                  <SidebarContent />
-              </Sidebar>
-              <Milestone className="h-8 w-8 text-primary hidden sm:block" />
-              <h1 className="text-xl font-bold">WealthAI Advisor</h1>
-            </div>
-            
-            <div className="flex-1 max-w-md hidden lg:block">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search FAQs, securities, or ask AI..." className="pl-9" />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon">
-                <Bell className="h-5 w-5" />
-              </Button>
-              <Button variant="ghost" size="icon">
-                <HelpCircle className="h-5 w-5" />
-              </Button>
-              <Avatar>
-                <AvatarFallback>K</AvatarFallback>
-              </Avatar>
-            </div>
-          </header>
-
+          <Header />
           <main className="flex-1 p-6 bg-secondary/40 flex items-center justify-center">
             {renderDashboard()}
           </main>

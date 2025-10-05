@@ -34,53 +34,16 @@ export const SidebarProvider = ({ children }: { children: React.ReactNode }) => 
 }
 
 export const Sidebar = ({ children }: { children: React.ReactNode }) => {
-  const isMobile = useIsMobile()
-  const { isOpen, setIsOpen } = useSidebar()
-  const [isClient, setIsClient] = React.useState(false)
+  const isMobile = useIsMobile();
+  const [isClient, setIsClient] = React.useState(false);
 
   React.useEffect(() => {
-    setIsClient(true)
-  }, [])
+    setIsClient(true);
+  }, []);
 
-  if (!isClient) {
-    // On the server, and for the initial client render, render the static desktop sidebar.
-    // It will be hidden on mobile by Tailwind's responsive classes.
-    return <aside className="hidden md:block">{children}</aside>
+  if (!isClient || !isMobile) {
+    return <aside className="hidden md:block">{children}</aside>;
   }
-
-  if (isMobile) {
-    return (
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Menu />
-            <span className="sr-only">Toggle Menu</span>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="p-0">
-          {children}
-        </SheetContent>
-      </Sheet>
-    )
-  }
-
-  // After hydration on a desktop client, render the static sidebar and mobile trigger
-  return (
-    <>
-      <div className="md:hidden">
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <Menu />
-              <span className="sr-only">Toggle Menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="p-0">
-            {children}
-          </SheetContent>
-        </Sheet>
-      </div>
-      <aside className="hidden md:block">{children}</aside>
-    </>
-  )
+  
+  return null
 }
