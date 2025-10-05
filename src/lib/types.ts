@@ -31,7 +31,7 @@ export const wealthWisdomSchema = z.object({
   investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
     errorMap: () => ({ message: "Please select an investment goal." }),
   }),
-  riskTolerance: z.number().min(1).max(5),
+  riskTolerance: z.number().min(1, "Please select a risk preference.").max(5),
   comfortWithMarketFluctuations: z.number().min(1).max(5),
   mutualFunds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
   sips: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
