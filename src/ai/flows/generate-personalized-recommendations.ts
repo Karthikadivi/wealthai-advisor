@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Generates personalized investment recommendations, tax-saving strategies, and return forecasts based on user data.
@@ -15,7 +16,6 @@ import { GeneratePersonalizedRecommendationsOutputSchema } from '@/lib/types';
 const GeneratePersonalizedRecommendationsInputSchema = z.object({
   age: z.number().describe('The age of the user.'),
   annualIncome: z.number().describe('The annual income of the user in INR.'),
-  investmentGoal: z.string().describe('The investment goal of the user (e.g., retirement, education).'),
   riskTolerance: z.number().describe('The risk tolerance of the user on a scale of 1 to 5.'),
   comfortWithMarketFluctuations: z.number().describe('The user comfort level with market fluctuations on a scale of 1 to 5.'),
   mutualFunds: z.number().describe('The amount invested in Mutual Funds.'),
@@ -39,7 +39,6 @@ const prompt = ai.definePrompt({
   **User Profile:**
   - Age: {{{age}}}
   - Annual Income: ₹{{{annualIncome}}}
-  - Investment Goal: {{{investmentGoal}}}
   - Risk Tolerance: {{{riskTolerance}}} (1=Low, 5=High)
   - Comfort with Market Fluctuations: {{{comfortWithMarketFluctuations}}} (1=Low, 5=High)
   - Current Portfolio Value: ₹{{{mutualFunds}}} (MF), ₹{{{sips}}} (SIPs), ₹{{{fds}}} (FDs)
@@ -50,7 +49,7 @@ const prompt = ai.definePrompt({
   2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
-  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user. Justify the choice of funds based on their risk profile and goals.
+  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user. Justify the choice of funds based on their risk profile.
   6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
   **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the following schema. Do not add any text before or after the JSON object.

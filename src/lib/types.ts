@@ -31,11 +31,9 @@ export const wealthWisdomSchema = z.object({
   currency: z.string(),
   incomeType: z.enum(['Annual', 'Monthly']),
   income: z.coerce.number({ required_error: "Please enter your income." }).min(0, "Income cannot be negative."),
-  investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
-    errorMap: () => ({ message: "Please select an investment goal." }),
-  }),
   riskTolerance: z.coerce.number({ required_error: "Please select your risk appetite." }).min(1, "Please select a risk preference.").max(5),
   comfortWithMarketFluctuations: z.number().min(1).max(5),
+  portfolioStatus: z.enum(['beginner', 'existing']),
   mutualFunds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
   sips: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
   fds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),

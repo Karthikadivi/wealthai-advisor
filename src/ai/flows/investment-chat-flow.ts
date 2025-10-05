@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A chat flow for answering user questions about their investment plan.
@@ -34,7 +35,6 @@ const prompt = ai.definePrompt({
   ## User Profile:
   - Age: {{{userProfile.age}}}
   - Annual Income: {{{userProfile.income}}} INR ({{{userProfile.incomeType}}})
-  - Investment Goal: {{{userProfile.investmentGoal}}}
   - Risk Tolerance: {{{userProfile.riskTolerance}}} (1-5 scale)
   - Comfort with Market Fluctuations: {{{userProfile.comfortWithMarketFluctuations}}} (1-5 scale)
 

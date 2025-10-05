@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Explains the investment decisions made by the GenAI model.
@@ -14,7 +15,6 @@ const ExplainInvestmentDecisionsInputSchema = z.object({
   allocationRationale: z.string().describe('The detailed reasoning behind the recommended asset allocation.'),
   taxStrategyRationale: z.string().describe('The explanation for the suggested tax-saving strategies.'),
   riskAssessment: z.string().describe('Summary of the user risk assessment.'),
-  investmentGoals: z.string().describe('User investment goals (e.g., retirement, education).'),
 });
 export type ExplainInvestmentDecisionsInput = z.infer<typeof ExplainInvestmentDecisionsInputSchema>;
 
@@ -33,10 +33,9 @@ const prompt = ai.definePrompt({
   output: {schema: ExplainInvestmentDecisionsOutputSchema},
   prompt: `You are a financial advisor explaining investment recommendations to a client.
 
-  Based on the following information, provide a clear and concise explanation of the investment recommendations. Focus on why the recommended asset allocation and tax strategies are suitable for the client's profile and goals.
+  Based on the following information, provide a clear and concise explanation of the investment recommendations. Focus on why the recommended asset allocation and tax strategies are suitable for the client's profile.
 
   Risk Assessment: {{{riskAssessment}}}
-  Investment Goals: {{{investmentGoals}}}
   Asset Allocation Rationale: {{{allocationRationale}}}
   Tax Strategy Rationale: {{{taxStrategyRationale}}}
 
