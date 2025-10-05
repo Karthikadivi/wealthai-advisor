@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Globe, Info } from 'lucide-react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FormField, FormMessage } from '@/components/ui/form';
+import { FormField, FormMessage, FormControl, FormItem } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 
 interface CountrySelectionStepProps {
     form: UseFormReturn<WealthWisdomForm>;
@@ -47,11 +48,17 @@ const countries = [
 ];
 
 export function CountrySelectionStep({ form, onBack, onNext }: CountrySelectionStepProps) {
-  const selectedCountry = form.watch('country');
+  const countrySelection = form.watch('country');
 
   const handleSelect = (countryId: string) => {
-    form.setValue('country', countryId, { shouldValidate: true });
+    if (countryId === 'Other') {
+       form.setValue('country', '', { shouldValidate: true });
+    } else {
+       form.setValue('country', countryId, { shouldValidate: true });
+    }
   };
+
+  const isOtherSelected = !['United States', 'Canada'].includes(countrySelection || '');
 
   return (
     <div className="w-full">
@@ -61,12 +68,12 @@ export function CountrySelectionStep({ form, onBack, onNext }: CountrySelectionS
             key={country.id}
             className={cn(
               'cursor-pointer transition-all hover:shadow-md hover:border-primary w-48 h-36',
-              selectedCountry === country.id && 'border-primary ring-2 ring-primary'
+              country.id === 'Other' ? isOtherSelected && 'border-primary ring-2 ring-primary' : countrySelection === country.id && 'border-primary ring-2 ring-primary'
             )}
             onClick={() => handleSelect(country.id)}
           >
             <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-4 h-full">
-              <div className={cn("flex items-center justify-center h-12 w-12 rounded-full bg-secondary text-primary", selectedCountry === country.id && "bg-primary/20")}>
+              <div className={cn("flex items-center justify-center h-12 w-12 rounded-full bg-secondary text-primary", country.id === 'Other' ? isOtherSelected && "bg-primary/20" : countrySelection === country.id && "bg-primary/20")}>
                 <country.icon />
               </div>
               <p className="text-sm font-medium">{country.text}</p>
@@ -78,13 +85,20 @@ export function CountrySelectionStep({ form, onBack, onNext }: CountrySelectionS
        <FormField
           control={form.control}
           name="country"
-          render={() => (
-             <FormMessage className="text-center mb-4" />
+          render={({ field }) => (
+            <FormItem className="max-w-sm mx-auto">
+              {isOtherSelected && (
+                 <FormControl>
+                  <Input placeholder="Enter your country" {...field} className="text-center" />
+                </FormControl>
+              )}
+             <FormMessage className="text-center" />
+            </FormItem>
           )}
         />
 
 
-      <Alert className="max-w-xl mx-auto mb-8 bg-transparent border-dashed justify-center">
+      <Alert className="max-w-xl mx-auto my-8 bg-transparent border-dashed justify-center">
         <Info className="h-4 w-4" />
         <AlertDescription>
           The country you reside in affects your currency preference and securities we suggest.

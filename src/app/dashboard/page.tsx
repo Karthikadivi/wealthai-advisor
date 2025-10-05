@@ -96,7 +96,7 @@ export default function DashboardPage() {
       sips: 0,
       fds: 0,
       goals: [],
-      country: undefined,
+      country: "United States",
     },
   });
 
@@ -155,7 +155,10 @@ export default function DashboardPage() {
         if (currentStep === 0) return "Welcome to WealthAI Advisor";
         if (currentStep === 1) return "What would you like to get out of WealthAI Advisor?";
         if (currentStep === 2) return "What is your country of residence?";
-        return steps[currentStep-1]?.name;
+        if (currentStep === 3) return "Let's get to know you better.";
+        if (currentStep === 4) return "What's your risk appetite?";
+        if (currentStep === 5) return "What's your current portfolio?";
+        return "";
     }
 
     const getStepDescription = () => {
