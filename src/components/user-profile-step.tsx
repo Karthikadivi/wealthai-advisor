@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { UseFormReturn } from 'react-hook-form';
@@ -6,15 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 interface UserProfileStepProps {
   form: UseFormReturn<WealthWisdomForm>;
+  onBack: () => void;
   onNext: () => void;
 }
 
-export function UserProfileStep({ form, onNext }: UserProfileStepProps) {
+export function UserProfileStep({ form, onBack, onNext }: UserProfileStepProps) {
   return (
     <div className="space-y-6">
       <FormField
@@ -100,8 +102,11 @@ export function UserProfileStep({ form, onNext }: UserProfileStepProps) {
         )}
       />
 
-      <div className="flex justify-end pt-4">
-        <Button type="button" onClick={onNext} className="bg-accent hover:bg-accent/90 text-accent-foreground">
+      <div className="flex justify-between pt-4">
+        <Button type="button" variant="ghost" onClick={onBack}>
+          <ArrowLeft className="mr-2 h-4 w-4" /> Back
+        </Button>
+        <Button type="button" onClick={onNext} className="bg-primary hover:bg-primary/90">
           Next <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
       </div>

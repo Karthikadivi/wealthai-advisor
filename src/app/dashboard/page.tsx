@@ -12,6 +12,7 @@ import { Sidebar, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Stepper } from '@/components/stepper';
 import { IntroductionStep } from '@/components/introduction-step';
 import { GoalSelectionStep } from '@/components/goal-selection-step';
+import { CountrySelectionStep } from '@/components/country-selection-step';
 import { UserProfileStep } from '@/components/user-profile-step';
 import { RiskAssessmentStep } from '@/components/risk-assessment-step';
 import { PortfolioStep } from '@/components/portfolio-step';
@@ -30,9 +31,10 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const steps = [
   { id: '01', name: 'Goals' },
-  { id: '02', name: 'User Profile' },
-  { id: '03', name: 'Risk Appetite' },
-  { id: '04', name: 'Current Portfolio' },
+  { id: '02', name: 'Country' },
+  { id: '03', name: 'User Profile' },
+  { id: '04', name: 'Risk Appetite' },
+  { id: '05', name: 'Current Portfolio' },
 ];
 
 const Header = () => {
@@ -93,15 +95,17 @@ export default function DashboardPage() {
       mutualFunds: 0,
       sips: 0,
       fds: 0,
-      goals: []
+      goals: [],
+      country: undefined,
     },
   });
 
   const handleNext = async () => {
     let fieldsToValidate: (keyof WealthWisdomForm)[] = [];
     if (currentStep === 1) fieldsToValidate = ['goals'];
-    if (currentStep === 2) fieldsToValidate = ['age', 'income', 'investmentGoal'];
-    if (currentStep === 3) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    if (currentStep === 2) fieldsToValidate = ['country'];
+    if (currentStep === 3) fieldsToValidate = ['age', 'income', 'investmentGoal'];
+    if (currentStep === 4) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
     
     // For step 0, there is no validation, just go to next.
     if(currentStep === 0) {
@@ -150,26 +154,30 @@ export default function DashboardPage() {
     const getStepTitle = () => {
         if (currentStep === 0) return "Welcome to WealthAI Advisor";
         if (currentStep === 1) return "What would you like to get out of WealthAI Advisor?";
+        if (currentStep === 2) return "What is your country of residence?";
         return steps[currentStep-1]?.name;
     }
 
     const getStepDescription = () => {
         if(currentStep === 1) return "Select all that apply";
-        if(currentStep === 2) return "Tell us about yourself to get started.";
-        if(currentStep === 3) return "Help us understand your comfort with investment risks.";
-        if(currentStep === 4) return "Let us know about your existing investments.";
+        if(currentStep === 2) return "For tax purposes";
+        if(currentStep === 3) return "Tell us about yourself to get started.";
+        if(currentStep === 4) return "Help us understand your comfort with investment risks.";
+        if(currentStep === 5) return "Let us know about your existing investments.";
         return ""
     }
 
     const renderStepContent = () => {
          switch (currentStep) {
             case 1:
-                return <GoalSelectionStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <GoalSelectionStep form={form} onNext={handleNext} />;
             case 2:
-                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <CountrySelectionStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 3:
-                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 4:
+                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 5:
                 return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
             default:
                 return null;

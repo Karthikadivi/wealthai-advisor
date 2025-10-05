@@ -13,7 +13,6 @@ import { FormField, FormMessage } from '@/components/ui/form';
 
 interface GoalSelectionStepProps {
     form: UseFormReturn<WealthWisdomForm>;
-    onBack: () => void;
     onNext: () => void;
 }
 
@@ -23,11 +22,10 @@ const goals = [
   { id: 'protection', text: 'Increase downside protection', icon: TrendingDown },
   { id: 'recommendations', text: 'Get Personalized investment recommendations', icon: Compass },
   { id: 'taxes', text: 'Optimize taxes and investment fees', icon: PiggyBank },
-  { id: 'netWorth', text: 'Keep track of my net worth in one place', icon: FileText },
   { id: 'insights', text: 'Get AI investing insights', icon: Sparkles },
 ];
 
-export function GoalSelectionStep({ form, onBack, onNext }: GoalSelectionStepProps) {
+export function GoalSelectionStep({ form, onNext }: GoalSelectionStepProps) {
   const selectedGoals = form.watch('goals') || [];
 
   const toggleGoal = (goalId: string) => {
@@ -40,7 +38,7 @@ export function GoalSelectionStep({ form, onBack, onNext }: GoalSelectionStepPro
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         {goals.map((goal) => (
           <Card
             key={goal.id}
@@ -76,8 +74,7 @@ export function GoalSelectionStep({ form, onBack, onNext }: GoalSelectionStepPro
         </AlertDescription>
       </Alert>
 
-      <div className="flex justify-between items-center w-full max-w-2xl mx-auto">
-        <Button variant="ghost" onClick={onBack}>Back</Button>
+      <div className="flex justify-end items-center w-full max-w-2xl mx-auto">
         <Button onClick={onNext}>Next</Button>
       </div>
     </div>
