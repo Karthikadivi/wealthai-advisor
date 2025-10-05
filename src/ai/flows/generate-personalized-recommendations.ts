@@ -34,30 +34,27 @@ const prompt = ai.definePrompt({
   name: 'generatePersonalizedRecommendationsPrompt',
   input: {schema: GeneratePersonalizedRecommendationsInputSchema},
   output: {schema: GeneratePersonalizedRecommendationsOutputSchema},
-  prompt: `You are an expert financial advisor specializing in providing personalized investment recommendations to retail investors in India.
+  prompt: `You are an expert financial advisor in India. Your task is to create a detailed, personalized investment portfolio for a user based on their profile.
 
-  Based on the user's profile, risk appetite, and current portfolio, provide the following:
-
-  - Recommended asset allocation (Mutual Funds, SIPs, FDs) as percentages.
-  - Projected tax savings in INR.
-  - Return forecasts (5th, 50th, and 95th percentiles).
-  - Explanations for the recommendations, focusing on tax efficiency and risk management.
-
-  User Profile:
+  **User Profile:**
   - Age: {{{age}}}
-  - Annual Income: {{{annualIncome}}} INR
+  - Annual Income: ₹{{{annualIncome}}}
   - Investment Goal: {{{investmentGoal}}}
+  - Risk Tolerance: {{{riskTolerance}}} (1=Low, 5=High)
+  - Comfort with Market Fluctuations: {{{comfortWithMarketFluctuations}}} (1=Low, 5=High)
+  - Current Portfolio Value: ₹{{{mutualFunds}}} (MF), ₹{{{sips}}} (SIPs), ₹{{{fds}}} (FDs)
 
-  Risk Appetite:
-  - Risk Tolerance: {{{riskTolerance}}} (1-5 scale)
-  - Comfort with Market Fluctuations: {{{comfortWithMarketFluctuations}}} (1-5 scale)
+  **Your Task:**
 
-  Current Portfolio:
-  - Mutual Funds: {{{mutualFunds}}} INR
-  - SIPs: {{{sips}}} INR
-  - FDs: {{{fds}}} INR
+  1.  **Recommend Specific Schemes:** Provide a list of 3-5 specific, real-world investment schemes (e.g., 'Parag Parikh Flexi Cap Fund', 'Bajaj Finance FD').
+  2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
+  3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
+  4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
+  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user. Justify the choice of funds based on their risk profile and goals.
+  6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
-  Provide the response in JSON format, adhering to the following schema:
+  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the following schema. Do not add any text before or after the JSON object.
+
   ${JSON.stringify(GeneratePersonalizedRecommendationsOutputSchema.describe('JSON Schema for personalized investment recommendations'))}
   `,
 });

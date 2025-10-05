@@ -39,10 +39,10 @@ const prompt = ai.definePrompt({
   - Comfort with Market Fluctuations: {{{userProfile.comfortWithMarketFluctuations}}} (1-5 scale)
 
   ## Generated Investment Plan:
-  - Asset Allocation: Mutual Funds: {{{recommendationResult.assetAllocation.mutualFunds}}}%, SIPs: {{{recommendationResult.assetAllocation.sips}}}%, FDs: {{{recommendationResult.assetAllocation.fds}}}%
-  - Projected Tax Savings: {{{recommendationResult.taxSavings}}} INR
+  - Recommended Schemes: {{#each recommendationResult.recommendedSchemes}} {{name}} ({{allocation}}%), {{/each}}
+  - Tax Strategy: {{{recommendationResult.taxOptimizationStrategy}}}
   - Return Forecasts (5th, 50th, 95th percentile): {{{recommendationResult.returnForecasts.fifthPercentile}}}, {{{recommendationResult.returnForecasts.fiftiethPercentile}}}, {{{recommendationResult.returnForecasts.ninetyFifthPercentile}}}
-  - Plan Explanations: {{{recommendationResult.explanations}}}
+  - Plan Rationale: {{{recommendationResult.rationale}}}
 
   ## Conversation History:
   {{#each chatHistory}}

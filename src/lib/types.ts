@@ -1,18 +1,22 @@
 import { z } from 'zod';
 
+const RecommendedSchemeSchema = z.object({
+  name: z.string().describe('The name of the recommended investment scheme (e.g., "SBI Bluechip Fund").'),
+  category: z.enum(['Mutual Fund', 'SIP', 'FD']).describe('The category of the investment.'),
+  allocation: z.number().describe('The percentage of the portfolio allocated to this scheme.'),
+  risk: z.enum(['Low', 'Medium', 'High']).describe('The risk level of the scheme.'),
+  expectedReturn: z.number().describe('The expected annual return percentage for this scheme.'),
+});
+
 export const GeneratePersonalizedRecommendationsOutputSchema = z.object({
-  assetAllocation: z.object({
-    mutualFunds: z.number().describe('The recommended allocation for Mutual Funds (percentage).'),
-    sips: z.number().describe('The recommended allocation for SIPs (percentage).'),
-    fds: z.number().describe('The recommended allocation for Fixed Deposits (percentage).'),
-  }).describe('Recommended asset allocation percentages.'),
-  taxSavings: z.number().describe('The projected tax savings in INR.'),
+  recommendedSchemes: z.array(RecommendedSchemeSchema).describe('A list of specific investment schemes recommended for the user.'),
+  taxOptimizationStrategy: z.string().describe('A detailed explanation of the tax optimization strategies relevant to the recommended portfolio.'),
+  rationale: z.string().describe('The overall rationale for the recommended portfolio, explaining how it aligns with the user\'s goals and risk profile.'),
   returnForecasts: z.object({
-    fifthPercentile: z.number().describe('The 5th percentile return forecast.'),
-    fiftiethPercentile: z.number().describe('The 50th percentile return forecast.'),
-    ninetyFifthPercentile: z.number().describe('The 95th percentile return forecast.'),
-  }).describe('Return forecasts at different percentiles.'),
-  explanations: z.string().describe('Explanations for the recommendations.'),
+    fifthPercentile: z.number().describe('The 5th percentile return forecast for the entire portfolio.'),
+    fiftiethPercentile: z.number().describe('The 50th percentile return forecast for the entire portfolio.'),
+    ninetyFifthPercentile: z.number().describe('The 95th percentile return forecast for the entire portfolio.'),
+  }).describe('Return forecasts for the entire portfolio at different percentiles.'),
 });
 
 export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommendationsOutputSchema>;
