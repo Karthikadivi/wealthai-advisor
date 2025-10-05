@@ -38,7 +38,13 @@ export function IncomeStep({ form, onBack, onNext }: IncomeStepProps) {
                                 <DollarSign className="h-5 w-5 text-muted-foreground" />
                             </div>
                             <FormControl>
-                                <Input type="number" placeholder="For tax purposes" {...field} className="pl-10" />
+                                <Input 
+                                  type="number" 
+                                  placeholder="For tax purposes" 
+                                  {...field} 
+                                  className="pl-10"
+                                  onChange={e => field.onChange(e.target.value === '' ? '' : Number(e.target.value))}
+                                />
                             </FormControl>
                         </div>
                         <FormMessage />

@@ -93,7 +93,7 @@ export default function DashboardPage() {
     resolver: zodResolver(wealthWisdomSchema),
     defaultValues: {
       age: undefined,
-      income: undefined,
+      income: '' as unknown as number, // Use empty string to avoid uncontrolled input error
       incomeType: 'Annual',
       riskTolerance: undefined,
       comfortWithMarketFluctuations: 3,
