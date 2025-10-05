@@ -69,4 +69,4 @@ export const FinancialNewsOutputSchema = z.object({
   }))
 });
 
-export type FinancialNewsOutput = z-infer<typeof FinancialNewsOutputSchema>;
+export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;
