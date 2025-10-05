@@ -90,9 +90,9 @@ export default function DashboardPage() {
       investmentGoal: undefined,
       riskTolerance: 3,
       comfortWithMarketFluctuations: 3,
-      mutualFunds: undefined,
-      sips: undefined,
-      fds: undefined,
+      mutualFunds: 0,
+      sips: 0,
+      fds: 0,
       goals: []
     },
   });

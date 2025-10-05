@@ -31,9 +31,9 @@ export const wealthWisdomSchema = z.object({
   }),
   riskTolerance: z.number().min(1).max(5),
   comfortWithMarketFluctuations: z.number().min(1).max(5),
-  mutualFunds: z.coerce.number().min(0, "Amount cannot be negative."),
-  sips: z.coerce.number().min(0, "Amount cannot be negative."),
-  fds: z.coerce.number().min(0, "Amount cannot be negative."),
+  mutualFunds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
+  sips: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
+  fds: z.coerce.number().min(0, "Amount cannot be negative.").default(0),
 });
 
 export type WealthWisdomForm = z.infer<typeof wealthWisdomSchema>;

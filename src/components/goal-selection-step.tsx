@@ -7,7 +7,7 @@ import type { WealthWisdomForm } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ThumbsUp, TrendingUp, TrendingDown, Compass, PiggyBank, Landmark, Sparkles, Info, FileText } from 'lucide-react';
+import { ThumbsUp, TrendingUp, TrendingDown, Compass, PiggyBank, FileText, Sparkles, Info } from 'lucide-react';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FormField, FormMessage } from '@/components/ui/form';
 
