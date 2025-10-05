@@ -14,6 +14,7 @@ import { IntroductionStep } from '@/components/introduction-step';
 import { GoalSelectionStep } from '@/components/goal-selection-step';
 import { CountrySelectionStep } from '@/components/country-selection-step';
 import { AgeStep } from '@/components/age-step';
+import { NameStep } from '@/components/name-step';
 import { UserProfileStep } from '@/components/user-profile-step';
 import { RiskAssessmentStep } from '@/components/risk-assessment-step';
 import { PortfolioStep } from '@/components/portfolio-step';
@@ -34,9 +35,10 @@ const steps = [
   { id: '01', name: 'Goals' },
   { id: '02', name: 'Country' },
   { id: '03', name: 'Age' },
-  { id: '04', name: 'User Profile' },
-  { id: '05', name: 'Risk Appetite' },
-  { id: '06', name: 'Current Portfolio' },
+  { id: '04', name: 'Name' },
+  { id: '05', name: 'User Profile' },
+  { id: '06', name: 'Risk Appetite' },
+  { id: '07', name: 'Current Portfolio' },
 ];
 
 const Header = () => {
@@ -99,6 +101,7 @@ export default function DashboardPage() {
       fds: 0,
       goals: [],
       country: "United States",
+      firstName: "",
     },
   });
 
@@ -107,8 +110,9 @@ export default function DashboardPage() {
     if (currentStep === 1) fieldsToValidate = ['goals'];
     if (currentStep === 2) fieldsToValidate = ['country'];
     if (currentStep === 3) fieldsToValidate = ['age'];
-    if (currentStep === 4) fieldsToValidate = ['income', 'investmentGoal'];
-    if (currentStep === 5) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    if (currentStep === 4) fieldsToValidate = ['firstName'];
+    if (currentStep === 5) fieldsToValidate = ['income', 'investmentGoal'];
+    if (currentStep === 6) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
     
     // For step 0, there is no validation, just go to next.
     if(currentStep === 0) {
@@ -159,9 +163,10 @@ export default function DashboardPage() {
         if (currentStep === 1) return "What would you like to get out of WealthAI Advisor?";
         if (currentStep === 2) return "What is your country of residence?";
         if (currentStep === 3) return "What is your current age?";
-        if (currentStep === 4) return "Let's get to know you better.";
-        if (currentStep === 5) return "What's your risk appetite?";
-        if (currentStep === 6) return "What's your current portfolio?";
+        if (currentStep === 4) return "What is your first name?";
+        if (currentStep === 5) return "Let's get to know you better.";
+        if (currentStep === 6) return "What's your risk appetite?";
+        if (currentStep === 7) return "What's your current portfolio?";
         return "";
     }
 
@@ -169,9 +174,10 @@ export default function DashboardPage() {
         if(currentStep === 1) return "Select all that apply";
         if(currentStep === 2) return "For tax purposes";
         if(currentStep === 3) return "Your age is used in risk assessment, estate planning, and retirement modeling.";
-        if(currentStep === 4) return "Tell us about yourself to get started.";
-        if(currentStep === 5) return "Help us understand your comfort with investment risks.";
-        if(currentStep === 6) return "Let us know about your existing investments.";
+        if(currentStep === 4) return "We would like to properly address you throughout your journey with us.";
+        if(currentStep === 5) return "Tell us about yourself to get started.";
+        if(currentStep === 6) return "Help us understand your comfort with investment risks.";
+        if(currentStep === 7) return "Let us know about your existing investments.";
         return ""
     }
 
@@ -184,10 +190,12 @@ export default function DashboardPage() {
             case 3:
                 return <AgeStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 4:
-                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <NameStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 5:
-                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 6:
+                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 7:
                 return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
             default:
                 return null;

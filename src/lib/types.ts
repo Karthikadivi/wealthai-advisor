@@ -23,8 +23,9 @@ export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommenda
 
 export const wealthWisdomSchema = z.object({
   goals: z.array(z.string()).min(1, "Please select at least one goal."),
-  country: z.string({ required_error: "Please select your country of residence." }),
+  country: z.string({ required_error: "Please select your country of residence." }).min(1, "Please enter your country of residence."),
   age: z.coerce.number().int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
+  firstName: z.string().min(1, "Please enter your first name."),
   incomeType: z.enum(['Annual', 'Monthly']),
   income: z.coerce.number().min(0, "Income cannot be negative."),
   investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
