@@ -4,7 +4,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 import type { WealthWisdomForm } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { ArrowLeft, Sparkles, Loader2, UserCheck, Briefcase } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
