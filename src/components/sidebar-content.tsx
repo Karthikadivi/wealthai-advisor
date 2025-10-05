@@ -17,11 +17,5 @@ export const SidebarContent = () => (
             </CardContent>
         </Card>
     </div>
-     <div className="space-y-1">
-        <p className="text-sm font-semibold text-muted-foreground">PORTFOLIO SCORE</p>
-        <p className="text-xs text-muted-foreground">Net Worth Portfolio</p>
-        <p className="text-2xl font-bold text-yellow-600">736 &gt;</p>
-    </div>
-
   </aside>
 )
