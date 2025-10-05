@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState } from 'react';
@@ -211,7 +210,7 @@ export default function DashboardPage() {
                   <SidebarContent />
               </Sidebar>
               <Milestone className="h-8 w-8 text-primary hidden sm:block" />
-              <h1 className="text-xl font-bold">PortfolioPilot</h1>
+              <h1 className="text-xl font-bold">WealthAI Advisor</h1>
             </div>
             
             <div className="flex-1 max-w-md hidden lg:block">

@@ -14,7 +14,7 @@ export default function LoginPage() {
             <div className="flex justify-center items-center mb-4">
                 <Milestone className="h-10 w-10 text-primary" />
             </div>
-          <CardTitle>Welcome to PortfolioPilot</CardTitle>
+          <CardTitle>Welcome to WealthAI Advisor</CardTitle>
           <CardDescription>Log in to access your AI-powered financial advisor.</CardDescription>
         </CardHeader>
         <CardContent>
