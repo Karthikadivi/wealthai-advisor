@@ -37,15 +37,9 @@ export const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const isMobile = useIsMobile()
   const { isOpen, setIsOpen } = useSidebar()
 
-  // Avoid rendering on the server to prevent hydration mismatch
-  if (isMobile === null) {
-    return (
-       <Button variant="ghost" size="icon" className="md:hidden">
-        <Menu />
-        <span className="sr-only">Toggle Menu</span>
-      </Button>
-    )
-  }
+  // On the server, isMobile is null. Render the button that will be shown on mobile, but it's part of the layout so it won't cause a mismatch.
+  // On the client, when isMobile is false (desktop), we render the full sidebar.
+  // When isMobile is true, we render the sheet-based mobile sidebar.
   
   if (isMobile) {
     return (
@@ -63,5 +57,14 @@ export const Sidebar = ({ children }: { children: React.ReactNode }) => {
     )
   }
 
-  return <aside className="hidden md:block">{children}</aside>
+  // This will be rendered on the server and on desktop clients.
+  return (
+    <>
+      <Button variant="ghost" size="icon" className="md:hidden">
+        <Menu />
+        <span className="sr-only">Toggle Menu</span>
+      </Button>
+      <aside className="hidden md:block">{children}</aside>
+    </>
+  )
 }
