@@ -37,9 +37,9 @@ const steps = [
   { id: '02', name: 'Country' },
   { id: '03', name: 'Age' },
   { id: '04', name: 'Name' },
-  { id: '05', name: 'Net Worth' },
-  { id: '06', name: 'User Profile' },
-  { id: '07', name: 'Risk Appetite' },
+  { id: '05', name: 'Risk Appetite' },
+  { id: '06', name: 'Net Worth' },
+  { id: '07', name: 'User Profile' },
   { id: '08', name: 'Current Portfolio' },
 ];
 
@@ -115,9 +115,9 @@ export default function DashboardPage() {
     if (currentStep === 2) fieldsToValidate = ['country'];
     if (currentStep === 3) fieldsToValidate = ['age'];
     if (currentStep === 4) fieldsToValidate = ['firstName'];
-    if (currentStep === 5) fieldsToValidate = ['netWorth', 'currency'];
-    if (currentStep === 6) fieldsToValidate = ['income', 'investmentGoal'];
-    if (currentStep === 7) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    if (currentStep === 5) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    if (currentStep === 6) fieldsToValidate = ['netWorth', 'currency'];
+    if (currentStep === 7) fieldsToValidate = ['income', 'investmentGoal'];
     
     // For step 0, there is no validation, just go to next.
     if(currentStep === 0) {
@@ -169,9 +169,9 @@ export default function DashboardPage() {
         if (currentStep === 2) return "What is your country of residence?";
         if (currentStep === 3) return "What is your current age?";
         if (currentStep === 4) return "What is your first name?";
-        if (currentStep === 5) return "What is your estimated total net worth?";
-        if (currentStep === 6) return "Let's get to know you better.";
-        if (currentStep === 7) return "What's your risk appetite?";
+        if (currentStep === 5) return "What's your risk appetite?";
+        if (currentStep === 6) return "What is your estimated total net worth?";
+        if (currentStep === 7) return "Let's get to know you better.";
         if (currentStep === 8) return "What's your current portfolio?";
         return "";
     }
@@ -181,9 +181,9 @@ export default function DashboardPage() {
         if(currentStep === 2) return "For tax purposes";
         if(currentStep === 3) return "Your age is used in risk assessment, estate planning, and retirement modeling.";
         if(currentStep === 4) return "We would like to properly address you throughout your journey with us.";
-        if (currentStep === 5) return "Includes retirement accounts, home equity, mortgage, cash, investments, crypto, stock options, student loans, etc.";
-        if(currentStep === 6) return "Tell us about yourself to get started.";
-        if(currentStep === 7) return "Help us understand your comfort with investment risks.";
+        if(currentStep === 5) return "Help us understand your comfort with investment risks.";
+        if (currentStep === 6) return "Includes retirement accounts, home equity, mortgage, cash, investments, crypto, stock options, student loans, etc.";
+        if(currentStep === 7) return "Tell us about yourself to get started.";
         if(currentStep === 8) return "Let us know about your existing investments.";
         return ""
     }
@@ -199,11 +199,11 @@ export default function DashboardPage() {
             case 4:
                 return <NameStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 5:
-                return <NetWorthStep form={form} onNext={handleNext} onBack={handleBack} />;
-            case 6:
-                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
-            case 7:
                 return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 6:
+                return <NetWorthStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 7:
+                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 8:
                 return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
             default:
@@ -297,5 +297,3 @@ export default function DashboardPage() {
     </SidebarProvider>
   );
 }
-
-    
