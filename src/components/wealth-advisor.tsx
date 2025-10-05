@@ -36,7 +36,8 @@ export function WealthAdvisor() {
     mode: 'onChange',
     defaultValues: {
       age: 25,
-      annualIncome: 500000,
+      incomeType: 'Annual',
+      income: 500000,
       investmentGoal: undefined,
       riskTolerance: 3,
       comfortWithMarketFluctuations: 3,
@@ -48,8 +49,12 @@ export function WealthAdvisor() {
 
   const processForm = (data: WealthWisdomForm) => {
     startTransition(async () => {
-      setFormData(data);
-      const result = await getRecommendations(data);
+      const processedData = {
+        ...data,
+        annualIncome: data.incomeType === 'Monthly' ? data.income * 12 : data.income,
+      };
+      setFormData(processedData);
+      const result = await getRecommendations(processedData);
       if (result.success && result.data) {
         setResults(result.data);
         setCurrentStep('results');
@@ -65,7 +70,7 @@ export function WealthAdvisor() {
 
   const nextStep = async () => {
     let fieldsToValidate: (keyof WealthWisdomForm)[] = [];
-    if (currentStep === 'profile') fieldsToValidate = ['age', 'annualIncome', 'investmentGoal'];
+    if (currentStep === 'profile') fieldsToValidate = ['age', 'income', 'investmentGoal', 'incomeType'];
     if (currentStep === 'risk') fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
 
     const isValid = await form.trigger(fieldsToValidate);
@@ -90,7 +95,7 @@ export function WealthAdvisor() {
   const stepIndex = steps.findIndex(s => s.id === currentStep);
 
   return (
-    <Card className="w-full max-w-4xl shadow-2xl">
+    <Card className="w-full max-w-4xl shadow-xl border-none">
       <CardContent className="p-2 sm:p-6 min-h-[550px] flex flex-col justify-center">
         {isPending && currentStep !== 'results' ? (
           <div className="flex flex-col items-center justify-center text-center gap-4">
@@ -105,13 +110,15 @@ export function WealthAdvisor() {
             {['profile', 'risk', 'portfolio'].includes(currentStep) && (
               <div className="w-full">
                 <Stepper steps={steps} currentStep={stepIndex} />
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(processForm)} className="mt-8">
-                    {currentStep === 'profile' && <UserProfileStep form={form} onNext={nextStep} />}
-                    {currentStep === 'risk' && <RiskAssessmentStep form={form} onBack={prevStep} onNext={nextStep} />}
-                    {currentStep === 'portfolio' && <PortfolioStep form={form} onBack={prevStep} isSubmitting={isPending} />}
-                  </form>
-                </Form>
+                <div className="mt-8">
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(processForm)}>
+                      {currentStep === 'profile' && <UserProfileStep form={form} onNext={nextStep} />}
+                      {currentStep === 'risk' && <RiskAssessmentStep form={form} onBack={prevStep} onNext={nextStep} />}
+                      {currentStep === 'portfolio' && <PortfolioStep form={form} onBack={prevStep} isSubmitting={isPending} />}
+                    </form>
+                  </Form>
+                </div>
               </div>
             )}
           </>

@@ -7,6 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowRight } from 'lucide-react';
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 interface UserProfileStepProps {
   form: UseFormReturn<WealthWisdomForm>;
@@ -30,19 +31,51 @@ export function UserProfileStep({ form, onNext }: UserProfileStepProps) {
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="annualIncome"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Annual Income (in ₹)</FormLabel>
-            <FormControl>
-              <Input type="number" placeholder="e.g., 1000000" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+       <div className="space-y-2">
+         <FormField
+          control={form.control}
+          name="incomeType"
+          render={({ field }) => (
+            <FormItem className="space-y-3">
+              <FormLabel>Income Frequency</FormLabel>
+              <FormControl>
+                <RadioGroup
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                  className="flex items-center space-x-4"
+                >
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="Annual" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Annual</FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-2 space-y-0">
+                    <FormControl>
+                      <RadioGroupItem value="Monthly" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Monthly</FormLabel>
+                  </FormItem>
+                </RadioGroup>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+            control={form.control}
+            name="income"
+            render={({ field }) => (
+            <FormItem>
+                <FormLabel>Income (in ₹)</FormLabel>
+                <FormControl>
+                <Input type="number" placeholder="e.g., 1000000" {...field} />
+                </FormControl>
+                <FormMessage />
+            </FormItem>
+            )}
+        />
+       </div>
 
       <FormField
         control={form.control}

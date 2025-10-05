@@ -23,7 +23,8 @@ export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommenda
 
 export const wealthWisdomSchema = z.object({
   age: z.coerce.number().int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
-  annualIncome: z.coerce.number().min(0, "Annual income cannot be negative."),
+  incomeType: z.enum(['Annual', 'Monthly']),
+  income: z.coerce.number().min(0, "Income cannot be negative."),
   investmentGoal: z.enum(['Retirement', 'Education', 'Wealth Creation'], {
     errorMap: () => ({ message: "Please select an investment goal." }),
   }),
@@ -55,3 +56,16 @@ export const InvestmentChatOutputSchema = z.object({
 });
 
 export type InvestmentChatOutput = z.infer<typeof InvestmentChatOutputSchema>;
+
+
+export const FinancialNewsOutputSchema = z.object({
+  newsItems: z.array(z.object({
+    title: z.string().describe("The headline of the news article."),
+    summary: z.string().describe("A brief summary of the news article."),
+    source: z.string().describe("The source of the news article (e.g., 'Livemint')."),
+    url: z.string().url().describe("The URL to the full news article."),
+    sentiment: z.enum(['Positive', 'Negative', 'Neutral']).describe("The market sentiment of the news.")
+  }))
+});
+
+export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;

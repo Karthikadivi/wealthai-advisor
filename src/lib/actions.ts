@@ -2,6 +2,7 @@
 
 import { generatePersonalizedRecommendations } from "@/ai/flows/generate-personalized-recommendations";
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
+import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput } from "./types";
 
 export async function getRecommendations(
@@ -14,8 +15,12 @@ export async function getRecommendations(
     return { success: false, error: "Invalid input data." };
   }
   
+  const { income, incomeType, ...rest } = parsedData.data;
+
+  const annualIncome = incomeType === 'Monthly' ? income * 12 : income;
+
   try {
-    const recommendations = await generatePersonalizedRecommendations(parsedData.data);
+    const recommendations = await generatePersonalizedRecommendations({ ...rest, annualIncome });
     return { success: true, data: recommendations };
   } catch (error) {
     console.error("Error generating recommendations:", error);
@@ -38,5 +43,16 @@ export async function getChatResponse(
   } catch (error) {
     console.error("Error getting chat response:", error);
     return { success: false, error: "Failed to get chat response. Please try again." };
+  }
+}
+
+
+export async function getNewsUpdates(): Promise<{ success: boolean; data?: any; error?: string }> {
+  try {
+    const news = await getFinancialNews();
+    return { success: true, data: news };
+  } catch (error) {
+    console.error("Error fetching financial news:", error);
+    return { success: false, error: "Failed to fetch financial news." };
   }
 }
