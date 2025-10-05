@@ -1,5 +1,4 @@
 
-import { RetirementPlanner } from '@/components/retirement-planner';
 import { Languages, Newspaper, Target, LineChart, Wrench, Search, Bell, HelpCircle, CircleUserRound, ChevronDown, Plus, Milestone, Menu } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ExploreTab } from '@/components/explore-tab';
@@ -8,8 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Sidebar } from '@/components/ui/sidebar';
+import { Sidebar, SidebarProvider } from '@/components/ui/sidebar';
 import { WealthAdvisor } from '@/components/wealth-advisor';
+import { RetirementPlanner } from '@/components/retirement-planner';
 
 
 const SidebarContent = () => (
@@ -80,68 +80,47 @@ const SidebarContent = () => (
 
 export default function Home() {
   return (
-    <div className="flex bg-background min-h-screen">
-      <Sidebar>
-        <SidebarContent />
-      </Sidebar>
-      
-      <div className="flex-1 flex flex-col">
-        <header className="flex items-center justify-between p-4 border-b">
-           <div className="flex items-center gap-4">
-             <Sidebar>
-                <SidebarContent />
-             </Sidebar>
-             <Milestone className="h-8 w-8 text-primary hidden sm:block" />
-             <h1 className="text-xl font-bold">PortfolioPilot</h1>
-           </div>
-          <Tabs defaultValue="plan">
-            <TabsList>
-              <TabsTrigger value="track">Track</TabsTrigger>
-              <TabsTrigger value="plan">Plan</TabsTrigger>
-              <TabsTrigger value="improve">Improve</TabsTrigger>
-              <TabsTrigger value="explore">Explore</TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="flex-1 max-w-md hidden lg:block">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search FAQs, securities, or ask AI..." className="pl-9" />
+    <SidebarProvider>
+      <div className="flex bg-background min-h-screen">
+        <Sidebar>
+          <SidebarContent />
+        </Sidebar>
+        
+        <div className="flex-1 flex flex-col">
+          <header className="flex items-center justify-between p-4 border-b">
+            <div className="flex items-center gap-4">
+              <Sidebar>
+                  <SidebarContent />
+              </Sidebar>
+              <Milestone className="h-8 w-8 text-primary hidden sm:block" />
+              <h1 className="text-xl font-bold">PortfolioPilot</h1>
             </div>
-          </div>
+            
+            <div className="flex-1 max-w-md hidden lg:block">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search FAQs, securities, or ask AI..." className="pl-9" />
+              </div>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon">
-              <Bell className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon">
-              <HelpCircle className="h-5 w-5" />
-            </Button>
-            <Avatar>
-              <AvatarFallback>K</AvatarFallback>
-            </Avatar>
-          </div>
-        </header>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon">
+                <Bell className="h-5 w-5" />
+              </Button>
+              <Button variant="ghost" size="icon">
+                <HelpCircle className="h-5 w-5" />
+              </Button>
+              <Avatar>
+                <AvatarFallback>K</AvatarFallback>
+              </Avatar>
+            </div>
+          </header>
 
-        <main className="flex-1 p-6 bg-secondary/40">
-          <Tabs defaultValue="plan" className="w-full">
-            <TabsContent value="track">
-                <WealthAdvisor />
-            </TabsContent>
-            <TabsContent value="plan">
-                <RetirementPlanner />
-            </TabsContent>
-            <TabsContent value="improve">
-                <div className="flex items-center justify-center h-96 bg-background rounded-lg">
-                    <p className="text-muted-foreground">Portfolio Improvement feature coming soon!</p>
-                </div>
-            </TabsContent>
-            <TabsContent value="explore">
-                <ExploreTab />
-            </TabsContent>
-          </Tabs>
-        </main>
+          <main className="flex-1 p-6 bg-secondary/40">
+            <WealthAdvisor />
+          </main>
+        </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }
