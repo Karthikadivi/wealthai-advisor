@@ -16,9 +16,9 @@ export async function getRecommendations(
     return { success: false, error: "Invalid input data." };
   }
   
-  const { income, incomeType, ...rest } = parsedData.data;
+  const { income, ...rest } = parsedData.data;
 
-  const annualIncome = incomeType === 'Monthly' ? income * 12 : income;
+  const annualIncome = income;
 
   try {
     const recommendations = await generatePersonalizedRecommendations({ ...rest, annualIncome });

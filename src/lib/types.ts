@@ -29,7 +29,6 @@ export const wealthWisdomSchema = z.object({
   firstName: z.string().min(1, "Please enter your first name."),
   netWorth: z.string({ required_error: "Please select your estimated net worth." }),
   currency: z.string(),
-  incomeType: z.enum(['Annual', 'Monthly']),
   income: z.coerce.number({ required_error: "Please enter your income." }).min(0, "Income cannot be negative."),
   riskTolerance: z.coerce.number({ required_error: "Please select your risk appetite." }).min(1, "Please select a risk preference.").max(5),
   comfortWithMarketFluctuations: z.number().min(1).max(5),

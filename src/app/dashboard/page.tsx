@@ -8,7 +8,6 @@ import { Milestone, Search, Bell, HelpCircle, Menu, User, Lock } from 'lucide-re
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Sidebar, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Stepper } from '@/components/stepper';
 import { IntroductionStep } from '@/components/introduction-step';
 import { GoalSelectionStep } from '@/components/goal-selection-step';
@@ -29,8 +28,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RetirementPlanner } from '@/components/retirement-planner';
 import { ExploreTab } from '@/components/explore-tab';
-import { SidebarContent } from '@/components/sidebar-content';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const steps = [
   { id: '01', name: 'Goals' },
@@ -44,23 +41,9 @@ const steps = [
 ];
 
 const Header = () => {
-  const { isOpen, setIsOpen } = useSidebar();
   return (
-     <header className="flex items-center justify-between p-4 border-b">
+     <header className="flex items-center justify-between p-4 border-b bg-background">
         <div className="flex items-center gap-4">
-          <div className="md:hidden">
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu />
-                  <span className="sr-only">Toggle Menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="p-0">
-                <SidebarContent />
-              </SheetContent>
-            </Sheet>
-          </div>
           <div className="flex items-center gap-2">
             <Milestone className="h-8 w-8 text-primary" />
             <span className="font-bold text-lg">WealthAI Advisor</span>
@@ -115,7 +98,7 @@ export default function DashboardPage() {
     if (currentStep === 2) fieldsToValidate = ['country'];
     if (currentStep === 3) fieldsToValidate = ['age'];
     if (currentStep === 4) fieldsToValidate = ['firstName'];
-    if (currentStep === 5) fieldsToValidate = ['income', 'incomeType', 'currency'];
+    if (currentStep === 5) fieldsToValidate = ['income', 'currency'];
     if (currentStep === 6) fieldsToValidate = ['riskTolerance'];
     if (currentStep === 7) fieldsToValidate = ['netWorth'];
     
@@ -281,19 +264,11 @@ export default function DashboardPage() {
   }
 
   return (
-    <SidebarProvider>
-      <div className="flex bg-background min-h-screen">
-        <Sidebar>
-          <SidebarContent />
-        </Sidebar>
-        
-        <div className="flex-1 flex flex-col">
+      <div className="flex flex-col bg-background min-h-screen">
           <Header />
           <main className="flex-1 p-6 bg-secondary/40 flex items-center justify-center">
             {renderDashboard()}
           </main>
-        </div>
       </div>
-    </SidebarProvider>
   );
 }
