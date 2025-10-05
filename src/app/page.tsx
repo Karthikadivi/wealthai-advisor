@@ -1,84 +1,201 @@
 
-import { Languages, Newspaper, Target, LineChart, Wrench, Search, Bell, HelpCircle, CircleUserRound, ChevronDown, Plus, Milestone, Menu } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ExploreTab } from '@/components/explore-tab';
+"use client";
+
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Milestone, Search, Bell, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Sidebar, SidebarProvider } from '@/components/ui/sidebar';
-import { WealthAdvisor } from '@/components/wealth-advisor';
+import { Stepper } from '@/components/stepper';
+import { IntroductionStep } from '@/components/introduction-step';
+import { UserProfileStep } from '@/components/user-profile-step';
+import { RiskAssessmentStep } from '@/components/risk-assessment-step';
+import { PortfolioStep } from '@/components/portfolio-step';
+import { ResultsDisplay } from '@/components/results-display';
+import { getRecommendations } from '@/lib/actions';
+import { wealthWisdomSchema, type WealthWisdomForm, type RecommendationResult } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Form } from '@/components/ui/form';
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RetirementPlanner } from '@/components/retirement-planner';
+import { ExploreTab } from '@/components/explore-tab';
+import { SidebarContent } from '@/components/sidebar-content';
 
+const steps = [
+  { id: '01', name: 'User Profile' },
+  { id: '02', name: 'Risk Appetite' },
+  { id: '03', name: 'Current Portfolio' },
+  { id: '04', name: 'Get Plan' },
+];
 
-const SidebarContent = () => (
-    <aside className="w-64 border-r flex flex-col p-4 space-y-6 bg-background h-full">
-    <div>
-      <p className="text-sm text-muted-foreground">NET WORTH</p>
-      <p className="text-2xl font-bold">$312,409 &gt;</p>
-    </div>
-    <Button variant="outline" className="w-full">
-      <Plus className="mr-2 h-4 w-4" /> Add an asset
-    </Button>
-    <div className="space-y-4 text-sm">
-      <div>
-        <p className="font-semibold text-muted-foreground">SECURITIES</p>
-        <div className="flex justify-between">
-          <span>Demo Portfolio</span>
-          <span>$312,409</span>
-        </div>
-      </div>
-       <div>
-        <p className="font-semibold text-muted-foreground">REAL ESTATE</p>
-        <div className="flex justify-between">
-          <span>-</span>
-          <span>$0</span>
-        </div>
-      </div>
-       <div>
-        <p className="font-semibold text-muted-foreground">PRIVATE EQUITY</p>
-        <div className="flex justify-between">
-          <span>-</span>
-          <span>$0</span>
-        </div>
-      </div>
-       <div>
-        <p className="font-semibold text-muted-foreground">CASH</p>
-        <div className="flex justify-between">
-          <span>-</span>
-          <span>$0</span>
-        </div>
-      </div>
-      <div>
-        <p className="font-semibold text-muted-foreground">OTHER ASSETS</p>
-        <div className="flex justify-between">
-           <span>-</span>
-          <span>$0</span>
-        </div>
-      </div>
-    </div>
-    <div className="space-y-2 pt-4">
-        <Card className="bg-primary/10 border-primary/50">
-            <CardContent className="p-3">
-                 <div className="flex justify-between items-center text-sm">
-                    <p>Getting started</p>
-                    <p>0/7</p>
-                </div>
-                <Progress value={0} className="h-2 mt-1" />
-            </CardContent>
-        </Card>
-    </div>
-     <div className="space-y-1">
-        <p className="text-sm font-semibold text-muted-foreground">PORTFOLIO SCORE</p>
-        <p className="text-xs text-muted-foreground">Net Worth Portfolio</p>
-        <p className="text-2xl font-bold text-yellow-600">736 &gt;</p>
-    </div>
-
-  </aside>
-)
 
 export default function Home() {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [results, setResults] = useState<RecommendationResult | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<WealthWisdomForm>({
+    resolver: zodResolver(wealthWisdomSchema),
+    defaultValues: {
+      age: undefined,
+      income: undefined,
+      incomeType: 'Annual',
+      investmentGoal: undefined,
+      riskTolerance: 3,
+      comfortWithMarketFluctuations: 3,
+      mutualFunds: undefined,
+      sips: undefined,
+      fds: undefined
+    },
+  });
+
+  const handleNext = async () => {
+    let fieldsToValidate: (keyof WealthWisdomForm)[] = [];
+    if (currentStep === 1) fieldsToValidate = ['age', 'income', 'investmentGoal'];
+    if (currentStep === 2) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    
+    const isValid = await form.trigger(fieldsToValidate);
+    if (isValid) {
+      setCurrentStep(prev => prev + 1);
+    }
+  };
+
+  const handleBack = () => setCurrentStep(prev => prev - 1);
+
+  const onSubmit = async (data: WealthWisdomForm) => {
+    setIsSubmitting(true);
+    const result = await getRecommendations(data);
+    if (result.success) {
+      setResults(result.data);
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Error Generating Plan",
+        description: result.error || "There was a problem generating your investment plan.",
+      });
+    }
+    setIsSubmitting(false);
+  };
+  
+  const onRestart = () => {
+    setCurrentStep(0);
+    setResults(null);
+    form.reset();
+  }
+
+  const renderPlanGenerator = () => {
+    if (currentStep === 0) {
+        return (
+            <Card className="w-full max-w-4xl mx-auto">
+                <CardContent className="pt-6 h-[60vh] flex items-center justify-center">
+                    <IntroductionStep onNext={() => setCurrentStep(1)} />
+                </CardContent>
+            </Card>
+        )
+    }
+
+    const getStepTitle = () => {
+        if (currentStep === 0) return "Welcome to WealthAI Advisor";
+        return steps[currentStep-1]?.name;
+    }
+
+    const getStepDescription = () => {
+        if(currentStep === 1) return "Tell us about yourself to get started.";
+        if(currentStep === 2) return "Help us understand your comfort with investment risks.";
+        if(currentStep === 3) return "Let us know about your existing investments.";
+        return ""
+    }
+
+    const renderStepContent = () => {
+         switch (currentStep) {
+            case 1:
+                return <UserProfileStep form={form} onNext={handleNext} />;
+            case 2:
+                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 3:
+                return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
+            default:
+                return null;
+        }
+    }
+
+    return (
+        <Card className="w-full max-w-4xl mx-auto">
+            <CardHeader>
+                {currentStep > 0 && (
+                <div className="mb-8">
+                    <Stepper steps={steps} currentStep={currentStep -1} />
+                </div>
+                )}
+                <CardTitle>{getStepTitle()}</CardTitle>
+                <CardDescription>{getStepDescription()}</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)}>
+                        {renderStepContent()}
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+    );
+  }
+
+  const renderDashboard = () => {
+    if (isSubmitting) {
+      return (
+        <div className="w-full max-w-4xl mx-auto">
+            <div className="w-full space-y-6">
+                <div className="text-center">
+                    <h2 className="text-3xl font-bold font-headline">Crafting Your Personalized Plan...</h2>
+                    <p className="text-muted-foreground mt-2">Our AI advisors are analyzing your profile to build the best strategy.</p>
+                </div>
+                <Skeleton className="h-[400px] w-full" />
+                <Skeleton className="h-[300px] w-full" />
+            </div>
+        </div>
+      )
+    }
+
+    if (results) {
+      return (
+        <Tabs defaultValue="track" className="w-full">
+          <div className="flex justify-center mb-6">
+              <TabsList>
+                <TabsTrigger value="track">Track</TabsTrigger>
+                <TabsTrigger value="plan">Plan</TabsTrigger>
+                <TabsTrigger value="improve">Improve</TabsTrigger>
+                <TabsTrigger value="explore">Explore</TabsTrigger>
+              </TabsList>
+            </div>
+
+          <TabsContent value="track">
+              <ResultsDisplay results={results} formData={form.getValues()} onRestart={onRestart}/>
+          </TabsContent>
+          <TabsContent value="plan">
+              <RetirementPlanner />
+          </TabsContent>
+          <TabsContent value="improve">
+              <div className="flex items-center justify-center h-96 bg-background rounded-lg">
+                  <p className="text-muted-foreground">Portfolio Improvement feature coming soon!</p>
+              </div>
+          </TabsContent>
+          <TabsContent value="explore">
+              <ExploreTab />
+          </TabsContent>
+        </Tabs>
+      )
+    }
+
+    return renderPlanGenerator();
+  }
+
   return (
     <SidebarProvider>
       <div className="flex bg-background min-h-screen">
@@ -116,8 +233,8 @@ export default function Home() {
             </div>
           </header>
 
-          <main className="flex-1 p-6 bg-secondary/40">
-            <WealthAdvisor />
+          <main className="flex-1 p-6 bg-secondary/40 flex items-center justify-center">
+            {renderDashboard()}
           </main>
         </div>
       </div>
