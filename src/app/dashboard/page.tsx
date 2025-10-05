@@ -92,11 +92,9 @@ export default function DashboardPage() {
   const renderPlanGenerator = () => {
     if (currentStep === 0) {
         return (
-            <Card className="w-full max-w-4xl mx-auto">
-                <CardContent className="pt-6 h-[60vh] flex items-center justify-center">
-                    <IntroductionStep onNext={() => setCurrentStep(1)} />
-                </CardContent>
-            </Card>
+            <div className="w-full max-w-4xl mx-auto flex items-center justify-center h-[80vh]">
+                <IntroductionStep onNext={() => setCurrentStep(1)} />
+            </div>
         )
     }
 

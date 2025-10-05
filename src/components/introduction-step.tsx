@@ -13,7 +13,7 @@ export function IntroductionStep({ onNext }: IntroductionStepProps) {
   return (
     <div className="flex flex-col items-center justify-center text-center p-4 h-full animate-fade-in">
       <h2 className="text-3xl sm:text-4xl font-bold font-headline mb-4">
-        Welcome to PortfolioPilot
+        Welcome to WealthAI Advisor
       </h2>
       <p className="max-w-2xl text-muted-foreground mb-8 text-base sm:text-lg">
         Get personalized, AI-powered investment strategies to help you achieve your goals. Let's build your wealth wisdom together.
