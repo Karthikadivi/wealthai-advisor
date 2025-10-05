@@ -31,3 +31,23 @@ export const wealthWisdomSchema = z.object({
 });
 
 export type WealthWisdomForm = z.infer<typeof wealthWisdomSchema>;
+
+const ChatMessageSchema = z.object({
+  role: z.enum(['user', 'model']),
+  content: z.string(),
+});
+
+export const InvestmentChatInputSchema = z.object({
+  chatHistory: z.array(ChatMessageSchema).describe('The history of the chat conversation.'),
+  userQuery: z.string().describe('The latest query from the user.'),
+  recommendationResult: GeneratePersonalizedRecommendationsOutputSchema,
+  userProfile: z.custom<WealthWisdomForm>(),
+});
+
+export type InvestmentChatInput = z.infer<typeof InvestmentChatInputSchema>;
+
+export const InvestmentChatOutputSchema = z.object({
+  response: z.string().describe("The AI's response to the user's query."),
+});
+
+export type InvestmentChatOutput = z.infer<typeof InvestmentChatOutputSchema>;

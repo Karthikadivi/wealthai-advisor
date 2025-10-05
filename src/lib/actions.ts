@@ -1,8 +1,8 @@
 "use server";
 
 import { generatePersonalizedRecommendations } from "@/ai/flows/generate-personalized-recommendations";
-import { investmentChat, InvestmentChatInputSchema, type InvestmentChatInput } from "@/ai/flows/investment-chat-flow";
-import { wealthWisdomSchema, type WealthWisdomForm } from "./types";
+import { investmentChat } from "@/ai/flows/investment-chat-flow";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
