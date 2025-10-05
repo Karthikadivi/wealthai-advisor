@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Milestone, Search, Bell, HelpCircle, Menu, User, Lock } from 'lucide-react';
+import { Milestone, Search, Bell, HelpCircle, User, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -272,3 +272,5 @@ export default function DashboardPage() {
       </div>
   );
 }
+
+    
