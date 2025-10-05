@@ -4,13 +4,14 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Milestone, Search, Bell, HelpCircle, Menu } from 'lucide-react';
+import { Milestone, Search, Bell, HelpCircle, Menu, User, Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Sidebar, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Stepper } from '@/components/stepper';
 import { IntroductionStep } from '@/components/introduction-step';
+import { GoalSelectionStep } from '@/components/goal-selection-step';
 import { UserProfileStep } from '@/components/user-profile-step';
 import { RiskAssessmentStep } from '@/components/risk-assessment-step';
 import { PortfolioStep } from '@/components/portfolio-step';
@@ -28,10 +29,10 @@ import { SidebarContent } from '@/components/sidebar-content';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 
 const steps = [
-  { id: '01', name: 'User Profile' },
-  { id: '02', name: 'Risk Appetite' },
-  { id: '03', name: 'Current Portfolio' },
-  { id: '04', name: 'Get Plan' },
+  { id: '01', name: 'Goals' },
+  { id: '02', name: 'User Profile' },
+  { id: '03', name: 'Risk Appetite' },
+  { id: '04', name: 'Current Portfolio' },
 ];
 
 const Header = () => {
@@ -52,26 +53,21 @@ const Header = () => {
               </SheetContent>
             </Sheet>
           </div>
-          <Milestone className="h-8 w-8 text-primary hidden sm:block" />
-          <h1 className="text-xl font-bold">WealthAI Advisor</h1>
-        </div>
-        
-        <div className="flex-1 max-w-md hidden lg:block">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search FAQs, securities, or ask AI..." className="pl-9" />
+          <div className="flex items-center gap-2">
+            <Milestone className="h-8 w-8 text-primary" />
+            <span className="font-bold text-lg">WealthAI Advisor</span>
           </div>
         </div>
-
+        
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon">
-            <Bell className="h-5 w-5" />
+            <Lock className="h-5 w-5" />
           </Button>
           <Button variant="ghost" size="icon">
             <HelpCircle className="h-5 w-5" />
           </Button>
-          <Avatar>
-            <AvatarFallback>K</AvatarFallback>
+          <Avatar className="h-8 w-8">
+             <AvatarFallback><User size={20}/></AvatarFallback>
           </Avatar>
         </div>
       </header>
@@ -96,15 +92,23 @@ export default function DashboardPage() {
       comfortWithMarketFluctuations: 3,
       mutualFunds: undefined,
       sips: undefined,
-      fds: undefined
+      fds: undefined,
+      goals: []
     },
   });
 
   const handleNext = async () => {
     let fieldsToValidate: (keyof WealthWisdomForm)[] = [];
-    if (currentStep === 1) fieldsToValidate = ['age', 'income', 'investmentGoal'];
-    if (currentStep === 2) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
+    if (currentStep === 1) fieldsToValidate = ['goals'];
+    if (currentStep === 2) fieldsToValidate = ['age', 'income', 'investmentGoal'];
+    if (currentStep === 3) fieldsToValidate = ['riskTolerance', 'comfortWithMarketFluctuations'];
     
+    // For step 0, there is no validation, just go to next.
+    if(currentStep === 0) {
+      setCurrentStep(prev => prev + 1);
+      return;
+    }
+
     const isValid = await form.trigger(fieldsToValidate);
     if (isValid) {
       setCurrentStep(prev => prev + 1);
@@ -137,7 +141,7 @@ export default function DashboardPage() {
   const renderPlanGenerator = () => {
     if (currentStep === 0) {
         return (
-            <div className="w-full max-w-4xl mx-auto flex items-center justify-center h-[80vh]">
+            <div className="w-full max-w-4xl mx-auto flex items-center justify-center h-full">
                 <IntroductionStep onNext={() => setCurrentStep(1)} />
             </div>
         )
@@ -145,23 +149,27 @@ export default function DashboardPage() {
 
     const getStepTitle = () => {
         if (currentStep === 0) return "Welcome to WealthAI Advisor";
+        if (currentStep === 1) return "What would you like to get out of WealthAI Advisor?";
         return steps[currentStep-1]?.name;
     }
 
     const getStepDescription = () => {
-        if(currentStep === 1) return "Tell us about yourself to get started.";
-        if(currentStep === 2) return "Help us understand your comfort with investment risks.";
-        if(currentStep === 3) return "Let us know about your existing investments.";
+        if(currentStep === 1) return "Select all that apply";
+        if(currentStep === 2) return "Tell us about yourself to get started.";
+        if(currentStep === 3) return "Help us understand your comfort with investment risks.";
+        if(currentStep === 4) return "Let us know about your existing investments.";
         return ""
     }
 
     const renderStepContent = () => {
          switch (currentStep) {
             case 1:
-                return <UserProfileStep form={form} onNext={handleNext} />;
+                return <GoalSelectionStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 2:
-                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+                return <UserProfileStep form={form} onNext={handleNext} onBack={handleBack} />;
             case 3:
+                return <RiskAssessmentStep form={form} onNext={handleNext} onBack={handleBack} />;
+            case 4:
                 return <PortfolioStep form={form} onBack={handleBack} isSubmitting={isSubmitting}/>;
             default:
                 return null;
@@ -169,24 +177,22 @@ export default function DashboardPage() {
     }
 
     return (
-        <Card className="w-full max-w-4xl mx-auto">
-            <CardHeader>
-                {currentStep > 0 && (
-                <div className="mb-8">
-                    <Stepper steps={steps} currentStep={currentStep -1} />
-                </div>
-                )}
-                <CardTitle>{getStepTitle()}</CardTitle>
-                <CardDescription>{getStepDescription()}</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)}>
-                        {renderStepContent()}
-                    </form>
-                </Form>
-            </CardContent>
-        </Card>
+        <div className="w-full max-w-4xl mx-auto flex flex-col items-center justify-center h-full px-4">
+             {currentStep > 0 && (
+              <div className="w-full max-w-2xl mb-8">
+                  <Stepper steps={steps} currentStep={currentStep -1} />
+              </div>
+            )}
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-semibold">{getStepTitle()}</h2>
+              <p className="text-muted-foreground">{getStepDescription()}</p>
+            </div>
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+                    {renderStepContent()}
+                </form>
+            </Form>
+        </div>
     );
   }
 

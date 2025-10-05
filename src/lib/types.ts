@@ -22,6 +22,7 @@ export const GeneratePersonalizedRecommendationsOutputSchema = z.object({
 export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommendationsOutputSchema>;
 
 export const wealthWisdomSchema = z.object({
+  goals: z.array(z.string()).min(1, "Please select at least one goal."),
   age: z.coerce.number().int().min(18, "You must be at least 18 years old.").max(100, "Age must be 100 or less."),
   incomeType: z.enum(['Annual', 'Monthly']),
   income: z.coerce.number().min(0, "Income cannot be negative."),
@@ -68,4 +69,4 @@ export const FinancialNewsOutputSchema = z.object({
   }))
 });
 
-export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;
+export type FinancialNewsOutput = z-infer<typeof FinancialNewsOutputSchema>;
