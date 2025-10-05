@@ -9,6 +9,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { GeneratePersonalizedRecommendationsOutputSchema } from '@/lib/types';
+
 
 const GeneratePersonalizedRecommendationsInputSchema = z.object({
   age: z.number().describe('The age of the user.'),
@@ -22,22 +24,6 @@ const GeneratePersonalizedRecommendationsInputSchema = z.object({
 });
 
 export type GeneratePersonalizedRecommendationsInput = z.infer<typeof GeneratePersonalizedRecommendationsInputSchema>;
-
-const GeneratePersonalizedRecommendationsOutputSchema = z.object({
-  assetAllocation: z.object({
-    mutualFunds: z.number().describe('The recommended allocation for Mutual Funds (percentage).'),
-    sips: z.number().describe('The recommended allocation for SIPs (percentage).'),
-    fds: z.number().describe('The recommended allocation for Fixed Deposits (percentage).'),
-  }).describe('Recommended asset allocation percentages.'),
-  taxSavings: z.number().describe('The projected tax savings in INR.'),
-  returnForecasts: z.object({
-    fifthPercentile: z.number().describe('The 5th percentile return forecast.'),
-    fiftiethPercentile: z.number().describe('The 50th percentile return forecast.'),
-    ninetyFifthPercentile: z.number().describe('The 95th percentile return forecast.'),
-  }).describe('Return forecasts at different percentiles.'),
-  explanations: z.string().describe('Explanations for the recommendations.'),
-});
-
 export type GeneratePersonalizedRecommendationsOutput = z.infer<typeof GeneratePersonalizedRecommendationsOutputSchema>;
 
 export async function generatePersonalizedRecommendations(input: GeneratePersonalizedRecommendationsInput): Promise<GeneratePersonalizedRecommendationsOutput> {

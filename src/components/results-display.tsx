@@ -1,17 +1,19 @@
 "use client";
 
-import type { RecommendationResult } from '@/lib/types';
+import type { RecommendationResult, WealthWisdomForm } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AllocationPieChart, ForecastBarChart } from '@/components/charts';
 import { ArrowLeft, Download, FileText } from 'lucide-react';
+import { ChatBox } from './chat-box';
 
 interface ResultsDisplayProps {
   results: RecommendationResult;
+  formData: WealthWisdomForm;
   onRestart: () => void;
 }
 
-export function ResultsDisplay({ results, onRestart }: ResultsDisplayProps) {
+export function ResultsDisplay({ results, formData, onRestart }: ResultsDisplayProps) {
   const { assetAllocation, returnForecasts, taxSavings, explanations } = results;
 
   return (
@@ -85,6 +87,8 @@ export function ResultsDisplay({ results, onRestart }: ResultsDisplayProps) {
           <p>{explanations}</p>
         </CardContent>
       </Card>
+      
+      <ChatBox results={results} formData={formData} />
 
       <div className="text-center pt-6">
         <Button onClick={onRestart} variant="outline">

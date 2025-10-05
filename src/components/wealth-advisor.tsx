@@ -27,6 +27,7 @@ const steps = [
 export function WealthAdvisor() {
   const [currentStep, setCurrentStep] = useState<Step>('introduction');
   const [results, setResults] = useState<RecommendationResult | null>(null);
+  const [formData, setFormData] = useState<WealthWisdomForm | null>(null);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
@@ -47,6 +48,7 @@ export function WealthAdvisor() {
 
   const processForm = (data: WealthWisdomForm) => {
     startTransition(async () => {
+      setFormData(data);
       const result = await getRecommendations(data);
       if (result.success && result.data) {
         setResults(result.data);
@@ -81,6 +83,7 @@ export function WealthAdvisor() {
   const restart = () => {
     form.reset();
     setResults(null);
+    setFormData(null);
     setCurrentStep('introduction');
   };
 
@@ -89,7 +92,7 @@ export function WealthAdvisor() {
   return (
     <Card className="w-full max-w-4xl shadow-2xl">
       <CardContent className="p-2 sm:p-6 min-h-[550px] flex flex-col justify-center">
-        {isPending ? (
+        {isPending && currentStep !== 'results' ? (
           <div className="flex flex-col items-center justify-center text-center gap-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <h2 className="text-xl font-semibold">Generating Your Plan...</h2>
@@ -98,7 +101,7 @@ export function WealthAdvisor() {
         ) : (
           <>
             {currentStep === 'introduction' && <IntroductionStep onNext={() => setCurrentStep('profile')} />}
-            {currentStep === 'results' && results && <ResultsDisplay results={results} onRestart={restart} />}
+            {currentStep === 'results' && results && formData && <ResultsDisplay results={results} formData={formData} onRestart={restart} />}
             {['profile', 'risk', 'portfolio'].includes(currentStep) && (
               <div className="w-full">
                 <Stepper steps={steps} currentStep={stepIndex} />
