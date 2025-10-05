@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';
 import { Input } from './ui/input';
@@ -9,23 +9,26 @@ import { Label } from './ui/label';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { AlertCircle, Info, HelpCircle } from 'lucide-react';
 
-const data = Array.from({ length: 14 }, (_, i) => {
-    const year = 2025 + i * 5;
-    const baseValue = 1000000 + (i * 1500000);
-    return {
-        year: year.toString(),
-        projected: baseValue * (1 + Math.random() * 0.2),
-        actual: baseValue * (1 - Math.random() * 0.1),
-    };
-});
-
-
 export function RetirementPlanner() {
     const [currentAge, setCurrentAge] = useState('24');
     const [retirementAge, setRetirementAge] = useState('67');
     const [lifeExpectancy, setLifeExpectancy] = useState('95');
     const [socialSecurity, setSocialSecurity] = useState('0');
     const [pension, setPension] = useState('0');
+    const [chartData, setChartData] = useState<any[]>([]);
+
+    useEffect(() => {
+        const data = Array.from({ length: 14 }, (_, i) => {
+            const year = 2025 + i * 5;
+            const baseValue = 1000000 + (i * 1500000);
+            return {
+                year: year.toString(),
+                projected: baseValue * (1 + Math.random() * 0.2),
+                actual: baseValue * (1 - Math.random() * 0.1),
+            };
+        });
+        setChartData(data);
+    }, []);
 
 
   return (
@@ -81,7 +84,7 @@ export function RetirementPlanner() {
             </div>
              <div className="h-[400px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={data}>
+                    <LineChart data={chartData}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />
                         <XAxis dataKey="year" tickLine={false} axisLine={false} />
                         <YAxis
