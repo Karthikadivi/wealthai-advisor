@@ -36,11 +36,17 @@ export const SidebarProvider = ({ children }: { children: React.ReactNode }) => 
 export const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const isMobile = useIsMobile()
   const { isOpen, setIsOpen } = useSidebar()
+  const [isClient, setIsClient] = React.useState(false)
 
-  // On the server, isMobile is null. Render the button that will be shown on mobile, but it's part of the layout so it won't cause a mismatch.
-  // On the client, when isMobile is false (desktop), we render the full sidebar.
-  // When isMobile is true, we render the sheet-based mobile sidebar.
+  React.useEffect(() => {
+    setIsClient(true)
+  }, [])
   
+  if (!isClient) {
+    // Render the static desktop sidebar on the server and during initial client render
+    return <aside className="hidden md:block">{children}</aside>
+  }
+
   if (isMobile) {
     return (
       <Sheet open={isOpen} onOpenChange={setIsOpen}>
@@ -57,13 +63,13 @@ export const Sidebar = ({ children }: { children: React.ReactNode }) => {
     )
   }
 
-  // This will be rendered on the server and on desktop clients.
+  // Render the mobile trigger button and the static desktop sidebar for desktop view
   return (
     <>
-      <Button variant="ghost" size="icon" className="md:hidden">
-        <Menu />
-        <span className="sr-only">Toggle Menu</span>
-      </Button>
+       <Button variant="ghost" size="icon" className="md:hidden">
+            <Menu />
+            <span className="sr-only">Toggle Menu</span>
+          </Button>
       <aside className="hidden md:block">{children}</aside>
     </>
   )
