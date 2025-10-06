@@ -6,7 +6,7 @@ import { explainInvestmentDecisions } from "@/ai/flows/explain-investment-decisi
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput } from "./types";
-import { Stream } from "genkit/streaming";
+import { Stream } from "@genkit-ai/next";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -27,7 +27,7 @@ export async function getRecommendations(
 
     try {
       // Agent 1: Generate Recommendations
-      const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({ ...rest, riskTolerance, annualIncome });
+      const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({ ...rest, riskTolerance, annualIncome, comfortWithMarketFluctuations: rest.comfortWithMarketFluctuations || riskTolerance, mutualFunds: rest.mutualFunds || 0, sips: rest.sips || 0, fds: rest.fds || 0 });
       stream.write({key: 'recommendations', data: recommendations});
 
       // Agent 2: Explain Decisions
@@ -38,7 +38,6 @@ export async function getRecommendations(
         riskAssessment: riskAssessment,
       });
       
-      // Combine results
       const finalResult = {
         ...recommendations,
         rationale: explanation.explanation
@@ -85,5 +84,3 @@ export async function getNewsUpdates(): Promise<{ success: boolean; data?: any; 
     return { success: false, error: "Failed to fetch financial news." };
   }
 }
-
-    
