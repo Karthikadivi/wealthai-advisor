@@ -6,18 +6,25 @@ import { explainInvestmentDecisions } from "@/ai/flows/explain-investment-decisi
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput } from "./types";
-import { Stream } from "genkit";
 
 export async function getRecommendations(
   data: WealthWisdomForm
-): Promise<Stream<{key: string; data: any}>> {
+): Promise<ReadableStream<string>> {
   
   const parsedData = wealthWisdomSchema.safeParse(data);
 
-  const stream = new Stream<{key: string; data: any}>(async (stream) => {
+  const { readable, writable } = new TransformStream();
+  const writer = writable.getWriter();
+  const encoder = new TextEncoder();
+
+  const write = (data: { key: string; data: any; }) => {
+    writer.write(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
+  };
+
+  (async () => {
     if (!parsedData.success) {
-      stream.write({key: 'error', data: { error: "Invalid input data." }});
-      stream.end();
+      write({key: 'error', data: { error: "Invalid input data." }});
+      writer.close();
       return;
     }
     
@@ -28,7 +35,7 @@ export async function getRecommendations(
     try {
       // Agent 1: Generate Recommendations
       const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({ ...rest, riskTolerance, annualIncome, comfortWithMarketFluctuations: rest.comfortWithMarketFluctuations || riskTolerance, mutualFunds: rest.mutualFunds || 0, sips: rest.sips || 0, fds: rest.fds || 0 });
-      stream.write({key: 'recommendations', data: recommendations});
+      write({key: 'recommendations', data: recommendations});
 
       // Agent 2: Explain Decisions
       const riskAssessment = `User has a risk tolerance of ${riskTolerance} out of 5.`;
@@ -43,17 +50,17 @@ export async function getRecommendations(
         rationale: explanation.explanation
       };
 
-      stream.write({key: 'explanation', data: finalResult });
+      write({key: 'explanation', data: finalResult });
 
     } catch (error) {
       console.error("Error generating recommendations:", error);
-      stream.write({key: 'error', data: { error: "Failed to generate recommendations. Please try again." }});
+      write({key: 'error', data: { error: "Failed to generate recommendations. Please try again." }});
     } finally {
-      stream.end();
+      writer.close();
     }
-  });
+  })();
 
-  return stream;
+  return readable;
 }
 
 export async function getChatResponse(

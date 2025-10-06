@@ -119,26 +119,46 @@ export default function DashboardPage() {
     setIsSubmitting(true);
     setSubmissionStatus('Generating recommendations...');
     
-    // @ts-ignore
-    const stream = await getRecommendations(data);
+    const response = await getRecommendations(data);
+    const reader = response.getReader();
+    const decoder = new TextDecoder();
 
-    for await (const { key, data: chunkData } of stream) {
-      if (key === 'recommendations') {
-        setResults(prev => ({...prev, ...chunkData}));
-        setSubmissionStatus('Explaining the strategy...');
-      }
-      if (key === 'explanation') {
-        setResults(prev => ({...prev, ...chunkData}));
-        setSubmissionStatus('Finalizing your plan...');
-      }
-      if(key === 'error') {
-        toast({
-            variant: "destructive",
-            title: "Error Generating Plan",
-            description: chunkData.error || "There was a problem generating your investment plan.",
-        });
-        setIsSubmitting(false);
-        return;
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n\n');
+      buffer = lines.pop() || ''; // Keep the last partial line
+
+      for (const line of lines) {
+        if (line.startsWith('data: ')) {
+          try {
+            const json = JSON.parse(line.substring(6));
+            const { key, data: chunkData } = json;
+
+            if (key === 'recommendations') {
+              setResults(prev => ({...prev, ...chunkData}));
+              setSubmissionStatus('Explaining the strategy...');
+            }
+            if (key === 'explanation') {
+              setResults(prev => ({...prev, ...chunkData}));
+              setSubmissionStatus('Finalizing your plan...');
+            }
+            if(key === 'error') {
+              toast({
+                  variant: "destructive",
+                  title: "Error Generating Plan",
+                  description: chunkData.error || "There was a problem generating your investment plan.",
+              });
+              setIsSubmitting(false);
+              return;
+            }
+          } catch (e) {
+            console.error('Failed to parse stream chunk', e);
+          }
+        }
       }
     }
 
@@ -292,5 +312,3 @@ export default function DashboardPage() {
       </div>
   );
 }
-
-    
