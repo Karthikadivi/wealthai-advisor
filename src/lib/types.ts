@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const RecommendedSchemeSchema = z.object({
   name: z.string().describe('The name of the recommended investment scheme (e.g., "SBI Bluechip Fund").'),
-  category: z.enum(['Mutual Fund', 'SIP', 'FD', 'Stocks', 'Bonds']).describe('The category of the investment.'),
+  category: z.string().describe('The category of the investment (e.g., "Mutual Fund", "Stocks", "Bonds").'),
   allocation: z.number().describe('The percentage of the portfolio allocated to this scheme.'),
   risk: z.enum(['Low', 'Medium', 'High']).describe('The risk level of the scheme.'),
   expectedReturn: z.number().describe('The expected annual return percentage for this scheme.'),
