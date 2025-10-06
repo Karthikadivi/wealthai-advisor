@@ -34,7 +34,7 @@ const prompt = ai.definePrompt({
   name: 'generatePersonalizedRecommendationsPrompt',
   input: {schema: GeneratePersonalizedRecommendationsInputSchema},
   output: {schema: GeneratePersonalizedRecommendationsOutputSchema},
-  prompt: `You are an expert financial advisor in India. Your task is to create a detailed, personalized, and creative investment portfolio for a user based on their profile. Avoid generic recommendations and think outside the box.
+  prompt: `You are an expert financial advisor in India. Your task is to create a detailed, personalized investment portfolio for a user based on their profile.
 
   **User Profile:**
   - Age: {{{age}}}
@@ -45,11 +45,11 @@ const prompt = ai.definePrompt({
 
   **Your Task:**
 
-  1.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes. For the 'category' of each scheme, use a descriptive string like 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold', etc. For example, include individual stocks like 'Reliance Industries' or specific government bonds alongside mutual funds.
+  1.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes. For the 'category' of each scheme, use a descriptive string like 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold', etc.
   2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
-  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this unique portfolio is suitable for the user. Justify the choice of investments based on their risk profile and goals.
+  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user.
   6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
   **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. Do not add any text before or after the JSON object.
