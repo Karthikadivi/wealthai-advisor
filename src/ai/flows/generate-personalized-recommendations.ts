@@ -52,9 +52,7 @@ const prompt = ai.definePrompt({
   5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user. Justify the choice of funds based on their risk profile.
   6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
-  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the following schema. Do not add any text before or after the JSON object.
-
-  ${JSON.stringify(GeneratePersonalizedRecommendationsOutputSchema.describe('JSON Schema for personalized investment recommendations'))}
+  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. Do not add any text before or after the JSON object.
   `,
 });
 
