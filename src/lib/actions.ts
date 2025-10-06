@@ -5,6 +5,7 @@ import { generatePersonalizedRecommendations } from "@/ai/flows/generate-persona
 import { explainInvestmentDecisions } from "@/ai/flows/explain-investment-decisions";
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
+import { assessRisk } from "@/ai/flows/risk-assessment-flow";
 import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput } from "./types";
 
 export async function getRecommendations(
@@ -28,21 +29,34 @@ export async function getRecommendations(
       return;
     }
     
-    const { income, riskTolerance, ...rest } = parsedData.data;
+    const formData = parsedData.data;
   
-    const annualIncome = income;
-
     try {
-      // Agent 1: Generate Recommendations
-      const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({ ...rest, riskTolerance, annualIncome, comfortWithMarketFluctuations: rest.comfortWithMarketFluctuations || riskTolerance, mutualFunds: rest.mutualFunds || 0, sips: rest.sips || 0, fds: rest.fds || 0 });
+      // Agent 1: Risk Assessment
+      const riskAssessmentResult = await assessRisk({
+        age: formData.age,
+        riskTolerance: formData.riskTolerance,
+        comfortWithMarketFluctuations: formData.comfortWithMarketFluctuations
+      });
+
+      // Agent 2: Generate Recommendations (Allocation Agent)
+      const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({
+        age: formData.age,
+        annualIncome: formData.income,
+        riskTolerance: formData.riskTolerance,
+        comfortWithMarketFluctuations: formData.comfortWithMarketFluctuations,
+        mutualFunds: formData.mutualFunds || 0,
+        sips: formData.sips || 0,
+        fds: formData.fds || 0,
+        riskAnalysis: riskAssessmentResult.analysis,
+      });
       write({key: 'recommendations', data: recommendations});
 
-      // Agent 2: Explain Decisions
-      const riskAssessment = `User has a risk tolerance of ${riskTolerance} out of 5.`;
+      // Agent 3: Explain Decisions
       const explanation: ExplainInvestmentDecisionsOutput = await explainInvestmentDecisions({
         allocationRationale: recommendations.rationale,
         taxStrategyRationale: recommendations.taxOptimizationStrategy,
-        riskAssessment: riskAssessment,
+        riskAssessment: riskAssessmentResult.analysis,
       });
       
       const finalResult = {
@@ -54,7 +68,8 @@ export async function getRecommendations(
 
     } catch (error) {
       console.error("Error generating recommendations:", error);
-      write({key: 'error', data: { error: "Failed to generate recommendations. Please try again." }});
+      const errorMessage = error instanceof Error ? error.message : "Failed to generate recommendations. Please try again.";
+      write({key: 'error', data: { error: errorMessage }});
     } finally {
       writer.close();
     }

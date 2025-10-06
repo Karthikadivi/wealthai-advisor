@@ -87,4 +87,17 @@ export const ExplainInvestmentDecisionsOutputSchema = z.object({
 });
 export type ExplainInvestmentDecisionsOutput = z.infer<typeof ExplainInvestmentDecisionsOutputSchema>;
 
+
+export const RiskAssessmentInputSchema = z.object({
+    age: z.number().describe('The age of the user.'),
+    riskTolerance: z.number().describe('The risk tolerance of the user on a scale of 1 to 5.'),
+    comfortWithMarketFluctuations: z.number().describe('The user comfort level with market fluctuations on a scale of 1 to 5.'),
+});
+export type RiskAssessmentInput = z.infer<typeof RiskAssessmentInputSchema>;
+
+export const RiskAssessmentOutputSchema = z.object({
+    analysis: z.string().describe("A detailed analysis of the user's risk profile, including recommended maximum equity exposure percentage."),
+    equityMax: z.number().describe("The maximum recommended percentage of portfolio allocation to equities.")
+});
+export type RiskAssessmentOutput = z.infer<typeof RiskAssessmentOutputSchema>;
     

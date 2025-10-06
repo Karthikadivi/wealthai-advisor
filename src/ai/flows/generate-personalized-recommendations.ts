@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview Generates personalized investment recommendations, tax-saving strategies, and return forecasts based on user data.
+ * @fileOverview This flow acts as an Allocation Agent. It generates personalized investment recommendations based on user data and risk analysis.
  *
  * - generatePersonalizedRecommendations - A function that handles the generation of personalized investment recommendations.
  * - GeneratePersonalizedRecommendationsInput - The input type for the generatePersonalizedRecommendations function.
@@ -21,6 +21,7 @@ const GeneratePersonalizedRecommendationsInputSchema = z.object({
   mutualFunds: z.number().describe('The amount invested in Mutual Funds.'),
   sips: z.number().describe('The amount invested in SIPs.'),
   fds: z.number().describe('The amount invested in Fixed Deposits.'),
+  riskAnalysis: z.string().describe('The analysis from the Risk Assessment Agent, including max equity exposure.'),
 });
 
 export type GeneratePersonalizedRecommendationsInput = z.infer<typeof GeneratePersonalizedRecommendationsInputSchema>;
@@ -34,25 +35,29 @@ const prompt = ai.definePrompt({
   name: 'generatePersonalizedRecommendationsPrompt',
   input: {schema: GeneratePersonalizedRecommendationsInputSchema},
   output: {schema: GeneratePersonalizedRecommendationsOutputSchema},
-  prompt: `You are an expert financial advisor in India. Your task is to create a detailed, personalized investment portfolio for a user based on their profile.
+  prompt: `You are an expert financial advisor in India, acting as the 'Allocation Agent'. Your task is to create a detailed, personalized investment portfolio for a user based on their profile and a prior risk analysis.
 
   **User Profile:**
   - Age: {{{age}}}
   - Annual Income: ₹{{{annualIncome}}}
-  - Risk Tolerance: {{{riskTolerance}}} (1=Low, 5=High)
-  - Comfort with Market Fluctuations: {{{comfortWithMarketFluctuations}}} (1=Low, 5=High)
+  - Stated Risk Tolerance: {{{riskTolerance}}} (1=Low, 5=High)
+  - Stated Comfort with Market Fluctuations: {{{comfortWithMarketFluctuations}}} (1=Low, 5=High)
   - Current Portfolio Value: ₹{{{mutualFunds}}} (MF), ₹{{{sips}}} (SIPs), ₹{{{fds}}} (FDs)
+
+  **Risk Analysis from Risk Agent:**
+  - {{{riskAnalysis}}}
 
   **Your Task:**
 
-  1.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes like 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold', etc.
-  2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
-  3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
-  4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
-  5.  **Provide Rationale:** Write a comprehensive rationale for the entire plan.
-  6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
+  1.  **Respect Risk Constraints:** Strictly adhere to the constraints provided by the Risk Agent.
+  2.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes (e.g., 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold').
+  3.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
+  4.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
+  5.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
+  6.  **Provide Rationale:** Write a comprehensive rationale for the entire plan.
+  7.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
-  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. The 'rationale' field should explain why this portfolio is suitable for the user. Do not add any text before or after the JSON object.
+  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. Do not add any text before or after the JSON object.
   `,
 });
 
