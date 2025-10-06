@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const RecommendedSchemeSchema = z.object({
   name: z.string().describe('The name of the recommended investment scheme (e.g., "SBI Bluechip Fund").'),
-  category: z.enum(['Mutual Fund', 'SIP', 'FD']).describe('The category of the investment.'),
+  category: z.enum(['Mutual Fund', 'SIP', 'FD', 'Stocks', 'Bonds']).describe('The category of the investment.'),
   allocation: z.number().describe('The percentage of the portfolio allocated to this scheme.'),
   risk: z.enum(['Low', 'Medium', 'High']).describe('The risk level of the scheme.'),
   expectedReturn: z.number().describe('The expected annual return percentage for this scheme.'),
@@ -20,6 +20,7 @@ export const GeneratePersonalizedRecommendationsOutputSchema = z.object({
   }).describe('Return forecasts for the entire portfolio at different percentiles.'),
 });
 
+export type GeneratePersonalizedRecommendationsOutput = z.infer<typeof GeneratePersonalizedRecommendationsOutputSchema>;
 export type RecommendationResult = z.infer<typeof GeneratePersonalizedRecommendationsOutputSchema>;
 
 export const wealthWisdomSchema = z.object({
@@ -72,3 +73,18 @@ export const FinancialNewsOutputSchema = z.object({
 });
 
 export type FinancialNewsOutput = z.infer<typeof FinancialNewsOutputSchema>;
+
+
+const ExplainInvestmentDecisionsInputSchema = z.object({
+  allocationRationale: z.string().describe('The detailed reasoning behind the recommended asset allocation.'),
+  taxStrategyRationale: z.string().describe('The explanation for the suggested tax-saving strategies.'),
+  riskAssessment: z.string().describe('Summary of the user risk assessment.'),
+});
+export type ExplainInvestmentDecisionsInput = z.infer<typeof ExplainInvestmentDecisionsInputSchema>;
+
+export const ExplainInvestmentDecisionsOutputSchema = z.object({
+  explanation: z.string().describe('A comprehensive explanation of the investment recommendations, including asset allocation and tax strategies.'),
+});
+export type ExplainInvestmentDecisionsOutput = z.infer<typeof ExplainInvestmentDecisionsOutputSchema>;
+
+    

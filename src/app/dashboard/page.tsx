@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Milestone, Search, Bell, HelpCircle, User, Lock } from 'lucide-react';
@@ -68,16 +68,17 @@ const Header = () => {
 
 export default function DashboardPage() {
   const [currentStep, setCurrentStep] = useState(0);
-  const [results, setResults] = useState<RecommendationResult | null>(null);
+  const [results, setResults] = useState<Partial<RecommendationResult> | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState('');
   const { toast } = useToast();
 
   const form = useForm<WealthWisdomForm>({
     resolver: zodResolver(wealthWisdomSchema),
     defaultValues: {
       age: undefined,
-      income: '' as unknown as number, // Use empty string to avoid uncontrolled input error
-      incomeType: 'Annual',
+      income: '' as unknown as number,
+      currency: "USD",
       riskTolerance: undefined,
       comfortWithMarketFluctuations: 3,
       mutualFunds: 0,
@@ -87,7 +88,6 @@ export default function DashboardPage() {
       country: "United States",
       firstName: "",
       netWorth: undefined,
-      currency: "USD",
       portfolioStatus: "beginner",
     },
   });
@@ -102,7 +102,6 @@ export default function DashboardPage() {
     if (currentStep === 6) fieldsToValidate = ['riskTolerance'];
     if (currentStep === 7) fieldsToValidate = ['netWorth'];
     
-    // For step 0, there is no validation, just go to next.
     if(currentStep === 0) {
       setCurrentStep(prev => prev + 1);
       return;
@@ -118,17 +117,35 @@ export default function DashboardPage() {
 
   const onSubmit = async (data: WealthWisdomForm) => {
     setIsSubmitting(true);
-    const result = await getRecommendations(data);
-    if (result.success) {
-      setResults(result.data);
-    } else {
-       toast({
-        variant: "destructive",
-        title: "Error Generating Plan",
-        description: result.error || "There was a problem generating your investment plan.",
-      });
+    setSubmissionStatus('Generating recommendations...');
+    
+    // @ts-ignore
+    const stream = await getRecommendations(data);
+
+    for await (const { key, data: chunkData } of stream) {
+      if (key === 'recommendations') {
+        setResults(prev => ({...prev, ...chunkData}));
+        setSubmissionStatus('Explaining the strategy...');
+      }
+      if (key === 'explanation') {
+        setResults(prev => ({...prev, ...chunkData}));
+        setSubmissionStatus('Finalizing your plan...');
+      }
+      if(key === 'error') {
+        toast({
+            variant: "destructive",
+            title: "Error Generating Plan",
+            description: chunkData.error || "There was a problem generating your investment plan.",
+        });
+        setIsSubmitting(false);
+        return;
+      }
     }
-    setIsSubmitting(false);
+
+    setSubmissionStatus('Your plan is ready!');
+    setTimeout(() => {
+        setIsSubmitting(false);
+    }, 1000);
   };
   
   const onRestart = () => {
@@ -221,16 +238,19 @@ export default function DashboardPage() {
             <div className="w-full space-y-6">
                 <div className="text-center">
                     <h2 className="text-3xl font-bold font-headline">Crafting Your Personalized Plan...</h2>
-                    <p className="text-muted-foreground mt-2">Our AI advisors are analyzing your profile to build the best strategy.</p>
+                    <p className="text-muted-foreground mt-2">{submissionStatus}</p>
                 </div>
-                <Skeleton className="h-[400px] w-full" />
-                <Skeleton className="h-[300px] w-full" />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {results?.recommendedSchemes ? <Card><CardHeader><CardTitle>Recommended Portfolio</CardTitle></CardHeader><CardContent><Skeleton className="h-[200px]" /></CardContent></Card> : <Skeleton className="h-[300px] w-full" />}
+                  {results?.returnForecasts ? <Card><CardHeader><CardTitle>Return Forecasts</CardTitle></CardHeader><CardContent><Skeleton className="h-[200px]" /></CardContent></Card> : <Skeleton className="h-[300px] w-full" />}
+                </div>
+                {results?.rationale ? <Card><CardHeader><CardTitle>AI Rationale</CardTitle></CardHeader><CardContent><Skeleton className="h-[100px]" /></CardContent></Card> : <Skeleton className="h-[150px] w-full" />}
             </div>
         </div>
       )
     }
 
-    if (results) {
+    if (results && results.recommendedSchemes && results.rationale) {
       return (
         <Tabs defaultValue="track" className="w-full">
           <div className="flex justify-center mb-6">
@@ -243,7 +263,7 @@ export default function DashboardPage() {
             </div>
 
           <TabsContent value="track">
-              <ResultsDisplay results={results} formData={form.getValues()} onRestart={onRestart}/>
+              <ResultsDisplay results={results as RecommendationResult} formData={form.getValues()} onRestart={onRestart}/>
           </TabsContent>
           <TabsContent value="plan">
               <RetirementPlanner />

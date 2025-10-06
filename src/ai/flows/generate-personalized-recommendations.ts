@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
 
   **Your Task:**
 
-  1.  **Recommend Specific Schemes:** Provide a list of 3-5 specific, real-world investment schemes (e.g., 'Parag Parikh Flexi Cap Fund', 'Bajaj Finance FD').
+  1.  **Recommend Specific Schemes:** Provide a list of 3-5 specific, real-world investment schemes (e.g., 'Parag Parikh Flexi Cap Fund', 'Bajaj Finance FD', 'Reliance Industries'). Include stocks, bonds, or other relevant categories.
   2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
@@ -67,3 +67,5 @@ const generatePersonalizedRecommendationsFlow = ai.defineFlow(
     return output!;
   }
 );
+
+    

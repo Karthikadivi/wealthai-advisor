@@ -2,31 +2,59 @@
 "use server";
 
 import { generatePersonalizedRecommendations } from "@/ai/flows/generate-personalized-recommendations";
+import { explainInvestmentDecisions } from "@/ai/flows/explain-investment-decisions";
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput } from "./types";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput } from "./types";
+import { Stream } from "genkit/streaming";
 
 export async function getRecommendations(
   data: WealthWisdomForm
-): Promise<{ success: boolean; data?: any; error?: string }> {
+): Promise<Stream<{key: string; data: any}>> {
   
   const parsedData = wealthWisdomSchema.safeParse(data);
 
-  if (!parsedData.success) {
-    return { success: false, error: "Invalid input data." };
-  }
+  const stream = new Stream<{key: string; data: any}>(async (stream) => {
+    if (!parsedData.success) {
+      stream.write({key: 'error', data: { error: "Invalid input data." }});
+      stream.end();
+      return;
+    }
+    
+    const { income, riskTolerance, ...rest } = parsedData.data;
   
-  const { income, ...rest } = parsedData.data;
+    const annualIncome = income;
 
-  const annualIncome = income;
+    try {
+      // Agent 1: Generate Recommendations
+      const recommendations: GeneratePersonalizedRecommendationsOutput = await generatePersonalizedRecommendations({ ...rest, riskTolerance, annualIncome });
+      stream.write({key: 'recommendations', data: recommendations});
 
-  try {
-    const recommendations = await generatePersonalizedRecommendations({ ...rest, annualIncome });
-    return { success: true, data: recommendations };
-  } catch (error) {
-    console.error("Error generating recommendations:", error);
-    return { success: false, error: "Failed to generate recommendations. Please try again." };
-  }
+      // Agent 2: Explain Decisions
+      const riskAssessment = `User has a risk tolerance of ${riskTolerance} out of 5.`;
+      const explanation: ExplainInvestmentDecisionsOutput = await explainInvestmentDecisions({
+        allocationRationale: recommendations.rationale,
+        taxStrategyRationale: recommendations.taxOptimizationStrategy,
+        riskAssessment: riskAssessment,
+      });
+      
+      // Combine results
+      const finalResult = {
+        ...recommendations,
+        rationale: explanation.explanation
+      };
+
+      stream.write({key: 'explanation', data: finalResult });
+
+    } catch (error) {
+      console.error("Error generating recommendations:", error);
+      stream.write({key: 'error', data: { error: "Failed to generate recommendations. Please try again." }});
+    } finally {
+      stream.end();
+    }
+  });
+
+  return stream;
 }
 
 export async function getChatResponse(
@@ -57,3 +85,5 @@ export async function getNewsUpdates(): Promise<{ success: boolean; data?: any; 
     return { success: false, error: "Failed to fetch financial news." };
   }
 }
+
+    
