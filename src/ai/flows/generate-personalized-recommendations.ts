@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
 
   **Your Task:**
 
-  1.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes. For the 'category' of each scheme, use a descriptive string like 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold', etc.
+  1.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes like 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold', etc.
   2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
