@@ -49,10 +49,10 @@ const prompt = ai.definePrompt({
   2.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   3.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   4.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
-  5.  **Provide Rationale:** Write a comprehensive rationale explaining why this portfolio is suitable for the user.
+  5.  **Provide Rationale:** Write a comprehensive rationale for the entire plan.
   6.  **Forecast Returns:** Project the 5th, 50th, and 95th percentile annual returns for the *entire* portfolio.
 
-  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. Do not add any text before or after the JSON object.
+  **CRITICAL:** Respond **only** with a valid JSON object that strictly adheres to the output schema. The 'rationale' field should explain why this portfolio is suitable for the user. Do not add any text before or after the JSON object.
   `,
 });
 
