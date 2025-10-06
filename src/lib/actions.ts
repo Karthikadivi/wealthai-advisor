@@ -6,7 +6,7 @@ import { explainInvestmentDecisions } from "@/ai/flows/explain-investment-decisi
 import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput } from "./types";
-import { Stream } from "@genkit-ai/next";
+import { Stream } from "genkit";
 
 export async function getRecommendations(
   data: WealthWisdomForm
