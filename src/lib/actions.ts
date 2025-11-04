@@ -132,28 +132,39 @@ export async function getEstatePlan(
 export async function getPortfolioImprovements(
   data: GeneratePortfolioImprovementsInput
 ): Promise<{ success: boolean; data?: any; error?: string }> {
-  const parsedData = GeneratePortfolioImprovementsInputSchema.safeParse(data);
-
-  if (!parsedData.success) {
-    return { success: false, error: "Invalid input for portfolio improvements." };
-  }
-
+  // The schema validation is now implicitly handled by the types and the final flow call.
+  // We don't do an upfront parse because we are fetching news here and adding it to the object.
+  
   try {
+    // 1. Fetch the latest financial news.
     const newsResult = await getNewsUpdates();
-    
     if (!newsResult.success || !newsResult.data) {
-      return { success: false, error: "Could not fetch financial news." };
+      return { success: false, error: "Could not fetch financial news to generate improvements." };
     }
     
-    const improvements = await generatePortfolioImprovements({
-      currentPortfolio: parsedData.data.currentPortfolio,
+    // 2. Assemble the full input for the AI flow.
+    const flowInput: GeneratePortfolioImprovementsInput = {
+      currentPortfolio: data.currentPortfolio,
       financialNews: newsResult.data,
-    });
+    };
+    
+    // 3. Call the AI flow with the complete, valid data structure.
+    const improvements = await generatePortfolioImprovements(flowInput);
     return { success: true, data: improvements };
 
   } catch (error) {
     console.error("Error generating portfolio improvements:", error);
-    const errorMessage = error instanceof Error ? error.message : "Failed to generate improvements. Please try again.";
+    
+    let errorMessage = "Failed to generate improvements. Please try again.";
+    if (error instanceof Error) {
+      errorMessage = error.message;
+    }
+    
+    // Check if the error is a Zod validation error to give a more specific message.
+    if (error && typeof error === 'object' && 'issues' in error) {
+      errorMessage = "There was an issue with the data format for portfolio improvements.";
+    }
+
     return { success: false, error: errorMessage };
   }
 }
