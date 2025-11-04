@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Bar, BarChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend, Cell, ScatterChart, Scatter, Label } from "recharts"
@@ -117,9 +118,9 @@ export function RiskReturnScatterChart({ data }: RiskReturnScatterChartProps) {
       <ScatterChart
         margin={{
           top: 20,
-          right: 20,
-          bottom: 40,
-          left: 20,
+          right: 30,
+          bottom: 30,
+          left: 30,
         }}
       >
         <XAxis
