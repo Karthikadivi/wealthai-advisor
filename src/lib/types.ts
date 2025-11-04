@@ -121,3 +121,18 @@ export const GenerateEstatePlanOutputSchema = z.object({
     countrySpecificConsiderations: z.string().describe('Specific advice related to the user\'s country of residence.'),
 });
 export type GenerateEstatePlanOutput = z.infer<typeof GenerateEstatePlanOutputSchema>;
+
+export const GeneratePortfolioImprovementsInputSchema = z.object({
+  currentPortfolio: GeneratePersonalizedRecommendationsOutputSchema.describe("The user's current investment portfolio."),
+  financialNews: FinancialNewsOutputSchema.describe("A collection of recent financial news articles."),
+});
+export type GeneratePortfolioImprovementsInput = z.infer<typeof GeneratePortfolioImprovementsInputSchema>;
+
+export const GeneratePortfolioImprovementsOutputSchema = z.object({
+  improvements: z.array(z.object({
+    suggestion: z.string().describe("A specific, actionable suggestion for improving the portfolio."),
+    rationale: z.string().describe("The reasoning for the suggestion, directly referencing the provided news and market context."),
+    impact: z.enum(['High', 'Medium', 'Low']).describe("The potential impact of this change on the portfolio."),
+  })).describe("A list of suggested improvements for the user's portfolio."),
+});
+export type GeneratePortfolioImprovementsOutput = z.infer<typeof GeneratePortfolioImprovementsOutputSchema>;

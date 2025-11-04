@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlanningTab } from '@/components/planning-tab';
 import { ExploreTab } from '@/components/explore-tab';
+import { ImprovementTab } from '@/components/improvement-tab';
 
 const steps = [
   { id: '01', name: 'Goals' },
@@ -289,9 +290,7 @@ export default function DashboardPage() {
               <PlanningTab formData={form.getValues()} />
           </TabsContent>
           <TabsContent value="improve">
-              <div className="flex items-center justify-center h-96 bg-background rounded-lg">
-                  <p className="text-muted-foreground">Portfolio Improvement feature coming soon!</p>
-              </div>
+              <ImprovementTab portfolio={results as RecommendationResult} />
           </TabsContent>
           <TabsContent value="explore">
               <ExploreTab />

@@ -7,7 +7,8 @@ import { investmentChat } from "@/ai/flows/investment-chat-flow";
 import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { assessRisk } from "@/ai/flows/risk-assessment-flow";
 import { generateEstatePlan } from "@/ai/flows/generate-estate-plan";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput } from "./types";
+import { generatePortfolioImprovements } from "@/ai/flows/generate-portfolio-improvements";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInputSchema, type GeneratePortfolioImprovementsInput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -123,6 +124,36 @@ export async function getEstatePlan(
   } catch (error) {
     console.error("Error generating estate plan:", error);
     const errorMessage = error instanceof Error ? error.message : "Failed to generate estate plan. Please try again.";
+    return { success: false, error: errorMessage };
+  }
+}
+
+
+export async function getPortfolioImprovements(
+  data: GeneratePortfolioImprovementsInput
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  const parsedData = GeneratePortfolioImprovementsInputSchema.safeParse(data);
+
+  if (!parsedData.success) {
+    return { success: false, error: "Invalid input for portfolio improvements." };
+  }
+
+  try {
+    const newsResult = await getFinancialNews();
+    
+    if (!newsResult) {
+      return { success: false, error: "Could not fetch financial news." };
+    }
+    
+    const improvements = await generatePortfolioImprovements({
+      currentPortfolio: parsedData.data.currentPortfolio,
+      financialNews: newsResult,
+    });
+    return { success: true, data: improvements };
+
+  } catch (error) {
+    console.error("Error generating portfolio improvements:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to generate improvements. Please try again.";
     return { success: false, error: errorMessage };
   }
 }
