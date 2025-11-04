@@ -27,21 +27,6 @@ export async function explainInvestmentDecisions(input: ExplainInvestmentDecisio
   return explainInvestmentDecisionsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'explainInvestmentDecisionsPrompt',
-  input: {schema: ExplainInvestmentDecisionsInputSchema},
-  output: {schema: ExplainInvestmentDecisionsOutputSchema},
-  prompt: `You are a financial advisor explaining investment recommendations to a client.
-
-  Based on the following information, provide a clear and concise explanation of the investment recommendations. Focus on why the recommended asset allocation and tax strategies are suitable for the client's profile.
-
-  Risk Assessment: {{{riskAssessment}}}
-  Asset Allocation Rationale: {{{allocationRationale}}}
-  Tax Strategy Rationale: {{{taxStrategyRationale}}}
-
-  Explanation:`,
-});
-
 const explainInvestmentDecisionsFlow = ai.defineFlow(
   {
     name: 'explainInvestmentDecisionsFlow',
@@ -49,7 +34,7 @@ const explainInvestmentDecisionsFlow = ai.defineFlow(
     outputSchema: ExplainInvestmentDecisionsOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    // Pass through the original rationale directly for a more concise summary.
+    return { explanation: input.allocationRationale };
   }
 );
