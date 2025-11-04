@@ -101,3 +101,23 @@ export const RiskAssessmentOutputSchema = z.object({
 });
 export type RiskAssessmentOutput = z.infer<typeof RiskAssessmentOutputSchema>;
     
+export const GenerateEstatePlanInputSchema = z.object({
+  age: z.number().describe('The age of the user.'),
+  country: z.string().describe('The country of residence of the user.'),
+  netWorth: z.string().describe('The estimated net worth of the user (e.g., "$1M-$3M").'),
+  hasChildren: z.boolean().describe('Whether the user has children.'),
+});
+export type GenerateEstatePlanInput = z.infer<typeof GenerateEstatePlanInputSchema>;
+
+const EstatePlanDocumentSchema = z.object({
+    name: z.string().describe("The name of the recommended document (e.g., 'Last Will and Testament')."),
+    description: z.string().describe("A brief explanation of what this document does."),
+    priority: z.enum(['High', 'Medium', 'Low']).describe("The priority of creating this document."),
+});
+
+export const GenerateEstatePlanOutputSchema = z.object({
+    recommendedDocuments: z.array(EstatePlanDocumentSchema).describe('A list of essential estate planning documents.'),
+    generalAdvice: z.array(z.string()).describe('A list of general advice points for estate planning.'),
+    countrySpecificConsiderations: z.string().describe('Specific advice related to the user\'s country of residence.'),
+});
+export type GenerateEstatePlanOutput = z.infer<typeof GenerateEstatePlanOutputSchema>;

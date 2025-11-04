@@ -26,7 +26,7 @@ import { Form } from '@/components/ui/form';
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { RetirementPlanner } from '@/components/retirement-planner';
+import { PlanningTab } from '@/components/planning-tab';
 import { ExploreTab } from '@/components/explore-tab';
 
 const steps = [
@@ -286,7 +286,7 @@ export default function DashboardPage() {
               <ResultsDisplay results={results as RecommendationResult} formData={form.getValues()} onRestart={onRestart}/>
           </TabsContent>
           <TabsContent value="plan">
-              <RetirementPlanner />
+              <PlanningTab formData={form.getValues()} />
           </TabsContent>
           <TabsContent value="improve">
               <div className="flex items-center justify-center h-96 bg-background rounded-lg">

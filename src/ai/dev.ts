@@ -7,3 +7,4 @@ import '@/ai/flows/generate-personalized-recommendations.ts';
 import '@/ai/flows/investment-chat-flow.ts';
 import '@/ai/flows/get-financial-news.ts';
 import '@/ai/flows/risk-assessment-flow.ts';
+import '@/ai/flows/generate-estate-plan.ts';

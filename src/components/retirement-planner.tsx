@@ -69,10 +69,6 @@ export function RetirementPlanner() {
             </CardContent>
         </Card>
         <div className="lg:col-span-2">
-            <div className="flex gap-2 mb-4">
-                <Button variant="secondary">Retirement Planning</Button>
-                <Button variant="outline">Estate Planning</Button>
-            </div>
              <div className="mb-6">
                  <h2 className="text-xl font-bold">We ran 1,000 simulations of your future life in various market conditions.</h2>
                  <div className="flex items-center gap-2">
