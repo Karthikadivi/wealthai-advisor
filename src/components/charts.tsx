@@ -119,8 +119,8 @@ export function RiskReturnScatterChart({ data }: RiskReturnScatterChartProps) {
         margin={{
           top: 20,
           right: 30,
-          bottom: 30,
-          left: 30,
+          bottom: 40,
+          left: 40,
         }}
       >
         <XAxis
@@ -155,7 +155,6 @@ export function RiskReturnScatterChart({ data }: RiskReturnScatterChartProps) {
             return [value, name];
           }}
         />
-        <Legend />
         <Scatter name="Recommended Schemes" data={chartData} fill="fill">
            {chartData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.fill} />
