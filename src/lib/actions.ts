@@ -9,7 +9,8 @@ import { assessRisk } from "@/ai/flows/risk-assessment-flow";
 import { generateEstatePlan } from "@/ai/flows/generate-estate-plan";
 import { generatePortfolioImprovements } from "@/ai/flows/generate-portfolio-improvements";
 import { generateCustomPlan } from "@/ai/flows/generate-custom-plan";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput } from "./types";
+import { generateRetirementPlan } from "@/ai/flows/generate-retirement-plan";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput, GenerateRetirementPlanInputSchema, type GenerateRetirementPlanInput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -181,6 +182,26 @@ export async function getCustomPlan(
   } catch (error) {
     console.error("Error generating custom plan:", error);
     const errorMessage = error instanceof Error ? error.message : "Failed to generate custom plan. Please try again.";
+    return { success: false, error: errorMessage };
+  }
+}
+
+
+export async function getRetirementPlan(
+  data: GenerateRetirementPlanInput
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  const parsedData = GenerateRetirementPlanInputSchema.safeParse(data);
+
+  if (!parsedData.success) {
+    return { success: false, error: "Invalid input for retirement plan." };
+  }
+
+  try {
+    const response = await generateRetirementPlan(parsedData.data);
+    return { success: true, data: response };
+  } catch (error) {
+    console.error("Error generating retirement plan:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to generate retirement plan. Please try again.";
     return { success: false, error: errorMessage };
   }
 }

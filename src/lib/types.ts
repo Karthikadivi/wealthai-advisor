@@ -158,3 +158,26 @@ export const CustomPlanOutputSchema = z.object({
   importantConsiderations: z.string().describe("Key considerations and potential risks for this plan."),
 });
 export type CustomPlanOutput = z.infer<typeof CustomPlanOutputSchema>;
+
+export const GenerateRetirementPlanInputSchema = z.object({
+  currentAge: z.coerce.number().int().min(18, "Current age must be at least 18."),
+  retirementAge: z.coerce.number().int().min(19, "Retirement age must be after current age."),
+  lifeExpectancy: z.coerce.number().int().min(50, "Life expectancy seems too low."),
+  socialSecurity: z.coerce.number().min(0, "Cannot be negative."),
+  pension: z.coerce.number().min(0, "Cannot be negative."),
+}).refine(data => data.retirementAge > data.currentAge, {
+  message: "Retirement age must be greater than current age.",
+  path: ["retirementAge"],
+});
+export type GenerateRetirementPlanInput = z.infer<typeof GenerateRetirementPlanInputSchema>;
+
+const RetirementChartDataSchema = z.object({
+  year: z.string().describe("The year for the data point."),
+  projectedValue: z.number().describe("The projected portfolio value for that year."),
+});
+
+export const GenerateRetirementPlanOutputSchema = z.object({
+  successProbability: z.number().min(0).max(100).describe("The percentage chance of the retirement plan succeeding."),
+  chartData: z.array(RetirementChartDataSchema).describe("The data points for the retirement projection chart."),
+});
+export type GenerateRetirementPlanOutput = z.infer<typeof GenerateRetirementPlanOutputSchema>;
