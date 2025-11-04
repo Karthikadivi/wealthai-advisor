@@ -29,8 +29,8 @@ export function CustomPlanningView({ riskTolerance }: CustomPlanningViewProps) {
     resolver: zodResolver(CustomPlanInputSchema),
     defaultValues: {
       goal: "",
-      targetAmount: undefined,
-      timeline: undefined,
+      targetAmount: '' as unknown as number, // Fix: Initialize as empty string
+      timeline: '' as unknown as number, // Fix: Initialize as empty string
       riskTolerance: riskTolerance || 3,
     },
   });
