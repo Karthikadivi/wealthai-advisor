@@ -136,3 +136,25 @@ export const GeneratePortfolioImprovementsOutputSchema = z.object({
   })).describe("A list of suggested improvements for the user's portfolio."),
 });
 export type GeneratePortfolioImprovementsOutput = z.infer<typeof GeneratePortfolioImprovementsOutputSchema>;
+
+
+export const CustomPlanInputSchema = z.object({
+  goal: z.string().min(3, "Goal description is too short.").describe("The user's financial goal (e.g., 'Wedding', 'Dream Vacation')."),
+  targetAmount: z.coerce.number().min(1, "Target amount must be positive.").describe("The estimated cost of the goal."),
+  timeline: z.coerce.number().int().min(1, "Timeline must be at least 1 year.").describe("The number of years to achieve the goal."),
+  riskTolerance: z.number().min(1).max(5).describe("The user's risk tolerance for this specific goal (1-5)."),
+});
+export type CustomPlanInput = z.infer<typeof CustomPlanInputSchema>;
+
+const CustomPlanAllocationSchema = z.object({
+    category: z.string().describe("Asset class (e.g., 'High-Growth Stocks', 'Corporate Bonds')."),
+    percentage: z.number().describe("Percentage allocation for this asset class."),
+});
+
+export const CustomPlanOutputSchema = z.object({
+  monthlyInvestment: z.number().describe("The suggested monthly investment amount."),
+  assetAllocation: z.array(CustomPlanAllocationSchema).describe("The recommended asset allocation to reach the goal."),
+  actionableSteps: z.array(z.string()).describe("A list of clear, actionable steps the user should take."),
+  importantConsiderations: z.string().describe("Key considerations and potential risks for this plan."),
+});
+export type CustomPlanOutput = z.infer<typeof CustomPlanOutputSchema>;

@@ -4,11 +4,11 @@
 import { useState } from "react";
 import { RetirementPlanner } from "./retirement-planner";
 import { EstatePlanningView } from "./estate-planning-view";
+import { CustomPlanningView } from "./custom-planning-view";
 import { Button } from "./ui/button";
-import { cn } from "@/lib/utils";
 import type { WealthWisdomForm } from "@/lib/types";
 
-type Plan = 'retirement' | 'estate';
+type Plan = 'retirement' | 'estate' | 'custom';
 
 interface PlanningTabProps {
     formData: WealthWisdomForm;
@@ -32,10 +32,17 @@ export function PlanningTab({ formData }: PlanningTabProps) {
                 >
                     Estate Planning
                 </Button>
+                 <Button 
+                    variant={activePlan === 'custom' ? 'secondary' : 'outline'}
+                    onClick={() => setActivePlan('custom')}
+                >
+                    Custom Goal
+                </Button>
             </div>
 
             {activePlan === 'retirement' && <RetirementPlanner />}
             {activePlan === 'estate' && <EstatePlanningView formData={formData} />}
+            {activePlan === 'custom' && <CustomPlanningView riskTolerance={formData.riskTolerance} />}
         </div>
     )
 }

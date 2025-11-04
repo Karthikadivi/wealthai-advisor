@@ -8,7 +8,8 @@ import { getFinancialNews } from "@/ai/flows/get-financial-news";
 import { assessRisk } from "@/ai/flows/risk-assessment-flow";
 import { generateEstatePlan } from "@/ai/flows/generate-estate-plan";
 import { generatePortfolioImprovements } from "@/ai/flows/generate-portfolio-improvements";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInputSchema, type GeneratePortfolioImprovementsInput } from "./types";
+import { generateCustomPlan } from "@/ai/flows/generate-custom-plan";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -132,9 +133,6 @@ export async function getEstatePlan(
 export async function getPortfolioImprovements(
   data: GeneratePortfolioImprovementsInput
 ): Promise<{ success: boolean; data?: any; error?: string }> {
-  // The schema validation is now implicitly handled by the types and the final flow call.
-  // We don't do an upfront parse because we are fetching news here and adding it to the object.
-  
   try {
     // 1. Fetch the latest financial news.
     const newsResult = await getNewsUpdates();
@@ -160,11 +158,29 @@ export async function getPortfolioImprovements(
       errorMessage = error.message;
     }
     
-    // Check if the error is a Zod validation error to give a more specific message.
     if (error && typeof error === 'object' && 'issues' in error) {
       errorMessage = "There was an issue with the data format for portfolio improvements.";
     }
 
+    return { success: false, error: errorMessage };
+  }
+}
+
+export async function getCustomPlan(
+  data: CustomPlanInput
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  const parsedData = CustomPlanInputSchema.safeParse(data);
+
+  if (!parsedData.success) {
+    return { success: false, error: "Invalid input for custom plan." };
+  }
+
+  try {
+    const response = await generateCustomPlan(parsedData.data);
+    return { success: true, data: response };
+  } catch (error) {
+    console.error("Error generating custom plan:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to generate custom plan. Please try again.";
     return { success: false, error: errorMessage };
   }
 }
