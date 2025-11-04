@@ -139,15 +139,15 @@ export async function getPortfolioImprovements(
   }
 
   try {
-    const newsResult = await getFinancialNews();
+    const newsResult = await getNewsUpdates();
     
-    if (!newsResult) {
+    if (!newsResult.success || !newsResult.data) {
       return { success: false, error: "Could not fetch financial news." };
     }
     
     const improvements = await generatePortfolioImprovements({
       currentPortfolio: parsedData.data.currentPortfolio,
-      financialNews: newsResult,
+      financialNews: newsResult.data,
     });
     return { success: true, data: improvements };
 
