@@ -50,7 +50,7 @@ const prompt = ai.definePrompt({
   **Your Task:**
 
   1.  **Respect Risk Constraints:** Strictly adhere to the constraints provided by the Risk Agent.
-  2.  **Recommend Specific & Diverse Schemes:** Provide a list of 4-5 specific, real-world investment schemes. You MUST include a mix of asset classes (e.g., 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold').
+  2.  **Recommend Specific & Diverse Schemes:** Provide a list of 5-7 specific, real-world investment schemes. You MUST include a mix of asset classes (e.g., 'Mutual Fund', 'Stocks', 'Bonds', 'Real Estate', 'Gold').
   3.  **Allocate Portfolio:** Assign a percentage allocation to each recommended scheme. The total allocation must sum to 100%.
   4.  **Define Risk and Return:** For each scheme, specify its risk level (Low, Medium, High) and its expected annual return percentage.
   5.  **Formulate Tax Strategy:** Provide a clear, actionable tax optimization strategy tailored to the user's income and the recommended investments. Mention relevant tax sections like 80C.
