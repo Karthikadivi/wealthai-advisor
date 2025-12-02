@@ -10,7 +10,8 @@ import { generateEstatePlan } from "@/ai/flows/generate-estate-plan";
 import { generatePortfolioImprovements } from "@/ai/flows/generate-portfolio-improvements";
 import { generateCustomPlan } from "@/ai/flows/generate-custom-plan";
 import { generateRetirementPlan } from "@/ai/flows/generate-retirement-plan";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput, GenerateRetirementPlanInputSchema, type GenerateRetirementPlanInput } from "./types";
+import { forecastMarketTrends } from "@/ai/flows/forecast-market-trends";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput, GenerateRetirementPlanInputSchema, type GenerateRetirementPlanInput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -202,6 +203,25 @@ export async function getRetirementPlan(
   } catch (error) {
     console.error("Error generating retirement plan:", error);
     const errorMessage = error instanceof Error ? error.message : "Failed to generate retirement plan. Please try again.";
+    return { success: false, error: errorMessage };
+  }
+}
+
+export async function getMarketForecast(
+  data: ForecastMarketTrendsInput
+): Promise<{ success: boolean; data?: any; error?: string }> {
+  const parsedData = ForecastMarketTrendsInputSchema.safeParse(data);
+
+  if (!parsedData.success) {
+    return { success: false, error: "Invalid input for market forecast." };
+  }
+
+  try {
+    const response = await forecastMarketTrends(parsedData.data);
+    return { success: true, data: response };
+  } catch (error) {
+    console.error("Error generating market forecast:", error);
+    const errorMessage = error instanceof Error ? error.message : "Failed to generate market forecast. Please try again.";
     return { success: false, error: errorMessage };
   }
 }

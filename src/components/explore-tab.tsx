@@ -1,13 +1,127 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
-import { getNewsUpdates } from "@/lib/actions";
-import { FinancialNewsOutput } from "@/lib/types";
+import { getNewsUpdates, getMarketForecast } from "@/lib/actions";
+import { FinancialNewsOutput, ForecastMarketTrendsOutput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Loader2 } from "lucide-react";
+import { ArrowUpRight, Loader2, BarChart, BrainCircuit } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "./ui/input";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "./ui/form";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+
+function MarketForecaster() {
+  const [forecast, setForecast] = useState<ForecastMarketTrendsOutput | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const form = useForm<ForecastMarketTrendsInput>({
+    resolver: zodResolver(ForecastMarketTrendsInputSchema),
+    defaultValues: {
+      query: "",
+    },
+  });
+
+  const onSubmit = async (data: ForecastMarketTrendsInput) => {
+    setLoading(true);
+    setError(null);
+    setForecast(null);
+    const result = await getMarketForecast(data);
+    if (result.success && result.data) {
+      setForecast(result.data);
+    } else {
+      setError(result.error || "Failed to generate forecast.");
+    }
+    setLoading(false);
+  };
+
+  const renderResult = () => {
+    if (loading) {
+      return (
+        <div className="space-y-4 mt-4">
+          <Skeleton className="h-6 w-1/4" />
+          <Skeleton className="h-20 w-full" />
+          <Skeleton className="h-6 w-1/3" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      );
+    }
+    if (error) {
+      return (
+        <Alert variant="destructive" className="mt-4">
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      );
+    }
+    if (forecast) {
+      return (
+        <div className="mt-6 space-y-6 animate-fade-in">
+           <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><BarChart className="h-5 w-5 text-primary" /> Data Summary</CardTitle>
+              <CardDescription>A summary of the historical data used for this forecast.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">{forecast.dataSummary}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><BrainCircuit className="h-5 w-5 text-primary" /> AI-Powered Forecast</CardTitle>
+              <CardDescription>Trend analysis for: <span className="font-bold text-foreground">{form.getValues('query')}</span></CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div
+                className="prose prose-sm dark:prose-invert max-w-none"
+                dangerouslySetInnerHTML={{ __html: forecast.forecast.replace(/\n/g, '<br />') }}
+              />
+            </CardContent>
+          </Card>
+        </div>
+      );
+    }
+    return null;
+  }
+
+  return (
+    <Card className="bg-secondary/50">
+      <CardHeader>
+        <CardTitle>Advanced Market Forecast</CardTitle>
+        <CardDescription>Use our RAG-powered AI agent to get trend forecasts based on historical data.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-start gap-2">
+            <FormField
+              control={form.control}
+              name="query"
+              render={({ field }) => (
+                <FormItem className="flex-grow">
+                  <FormControl>
+                    <Input placeholder="Enter a stock ticker or sector (e.g. AAPL)" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" disabled={loading}>
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Generate Forecast
+            </Button>
+          </form>
+        </Form>
+        {renderResult()}
+      </CardContent>
+    </Card>
+  );
+}
+
 
 export function ExploreTab() {
   const [news, setNews] = useState<FinancialNewsOutput | null>(null);
@@ -39,13 +153,16 @@ export function ExploreTab() {
   };
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-8">
         <div className="text-center">
-            <h2 className="text-3xl font-bold">Explore Market News</h2>
-            <p className="text-muted-foreground">Stay informed with the latest updates from global financial markets.</p>
+            <h2 className="text-3xl font-bold">Explore Market Insights</h2>
+            <p className="text-muted-foreground">Stay informed with the latest updates and AI-powered forecasts.</p>
         </div>
 
+        <MarketForecaster />
+
         <div>
+            <h3 className="text-2xl font-bold text-center mb-4">Latest Financial News</h3>
             {loading && (
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {Array.from({ length: 5 }).map((_, i) => (

@@ -181,3 +181,15 @@ export const GenerateRetirementPlanOutputSchema = z.object({
   chartData: z.array(RetirementChartDataSchema).describe("The data points for the retirement projection chart."),
 });
 export type GenerateRetirementPlanOutput = z.infer<typeof GenerateRetirementPlanOutputSchema>;
+
+
+export const ForecastMarketTrendsInputSchema = z.object({
+  query: z.string().min(1, "Please enter a stock ticker or market sector."),
+});
+export type ForecastMarketTrendsInput = z.infer<typeof ForecastMarketTrendsInputSchema>;
+
+export const ForecastMarketTrendsOutputSchema = z.object({
+  forecast: z.string().describe("A detailed market trend forecast based on the provided historical data. It should include an analysis of the data, key contributing factors, and a future outlook (e.g., bullish, bearish, neutral) with a supporting rationale. The forecast should be formatted in Markdown."),
+  dataSummary: z.string().describe("A brief summary of the historical data that was used for the forecast."),
+});
+export type ForecastMarketTrendsOutput = z.infer<typeof ForecastMarketTrendsOutputSchema>;
