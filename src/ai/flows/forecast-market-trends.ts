@@ -81,5 +81,4 @@ const forecastMarketTrendsFlow = ai.defineFlow(
 export async function forecastMarketTrends(input: ForecastMarketTrendsInput): Promise<ForecastMarketTrendsOutput> {
   return forecastMarketTrendsFlow(input);
 }
-
-    
+  
