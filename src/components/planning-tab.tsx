@@ -40,7 +40,7 @@ export function PlanningTab({ formData }: PlanningTabProps) {
                 </Button>
             </div>
 
-            {activePlan === 'retirement' && <RetirementPlanner />}
+            {activePlan === 'retirement' && <RetirementPlanner age={formData.age} />}
             {activePlan === 'estate' && <EstatePlanningView formData={formData} />}
             {activePlan === 'custom' && <CustomPlanningView riskTolerance={formData.riskTolerance} />}
         </div>

@@ -180,7 +180,7 @@ export default function Home() {
               <ResultsDisplay results={results} formData={form.getValues()} onRestart={onRestart}/>
           </TabsContent>
           <TabsContent value="plan">
-              <RetirementPlanner />
+              <RetirementPlanner age={form.getValues('age')} />
           </TabsContent>
           <TabsContent value="improve">
               <div className="flex items-center justify-center h-96 bg-background rounded-lg">

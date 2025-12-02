@@ -16,7 +16,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Skeleton } from './ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 
-export function RetirementPlanner() {
+interface RetirementPlannerProps {
+    age: number;
+}
+
+export function RetirementPlanner({ age }: RetirementPlannerProps) {
     const [plan, setPlan] = useState<GenerateRetirementPlanOutput | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -24,7 +28,7 @@ export function RetirementPlanner() {
     const form = useForm<GenerateRetirementPlanInput>({
         resolver: zodResolver(GenerateRetirementPlanInputSchema),
         defaultValues: {
-            currentAge: 24,
+            currentAge: age,
             retirementAge: 67,
             lifeExpectancy: 95,
             socialSecurity: 0,
@@ -106,7 +110,7 @@ export function RetirementPlanner() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Current age *</FormLabel>
-                                    <FormControl><Input type="number" {...field} /></FormControl>
+                                    <FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -117,7 +121,7 @@ export function RetirementPlanner() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Retirement age *</FormLabel>
-                                    <FormControl><Input type="number" {...field} /></FormControl>
+                                    <FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -128,7 +132,7 @@ export function RetirementPlanner() {
                             render={({ field }) => (
                                 <FormItem>
                                     <FormLabel>Life expectancy *</FormLabel>
-                                    <FormControl><Input type="number" {...field} /></FormControl>
+                                    <FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -142,7 +146,7 @@ export function RetirementPlanner() {
                                     <FormControl>
                                         <div className="relative">
                                             <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground text-sm">$</span>
-                                            <Input type="number" {...field} className="pl-6 pr-12"/>
+                                            <Input type="number" {...field} className="pl-6 pr-12" onChange={e => field.onChange(parseInt(e.target.value))} />
                                             <span className="absolute inset-y-0 right-4 flex items-center text-muted-foreground text-sm">/yr</span>
                                         </div>
                                     </FormControl>
@@ -159,7 +163,7 @@ export function RetirementPlanner() {
                                      <FormControl>
                                         <div className="relative">
                                             <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground text-sm">$</span>
-                                            <Input type="number" {...field} className="pl-6 pr-12" />
+                                            <Input type="number" {...field} className="pl-6 pr-12" onChange={e => field.onChange(parseInt(e.target.value))} />
                                             <span className="absolute inset-y-0 right-4 flex items-center text-muted-foreground text-sm">/yr</span>
                                         </div>
                                     </FormControl>
