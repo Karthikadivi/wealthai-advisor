@@ -11,18 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-
-// Schemas for the flow's input and output
-export const ForecastMarketTrendsInputSchema = z.object({
-  query: z.string().describe('The stock ticker or market sector to forecast (e.g., "AAPL", "the technology sector").'),
-});
-export type ForecastMarketTrendsInput = z.infer<typeof ForecastMarketTrendsInputSchema>;
-
-export const ForecastMarketTrendsOutputSchema = z.object({
-  forecast: z.string().describe("A detailed market trend forecast based on the provided historical data. It should include an analysis of the data, key contributing factors, and a future outlook (e.g., bullish, bearish, neutral) with a supporting rationale. The forecast should be formatted in Markdown."),
-  dataSummary: z.string().describe("A brief summary of the historical data that was used for the forecast."),
-});
-export type ForecastMarketTrendsOutput = z.infer<typeof ForecastMarketTrendsOutputSchema>;
+import { ForecastMarketTrendsInputSchema, ForecastMarketTrendsOutputSchema, type ForecastMarketTrendsInput, type ForecastMarketTrendsOutput } from '@/lib/types';
 
 
 // 1. The Retrieval Tool: Simulates fetching data from an external API or database.
@@ -92,3 +81,5 @@ const forecastMarketTrendsFlow = ai.defineFlow(
 export async function forecastMarketTrends(input: ForecastMarketTrendsInput): Promise<ForecastMarketTrendsOutput> {
   return forecastMarketTrendsFlow(input);
 }
+
+    

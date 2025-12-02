@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { getNewsUpdates, getMarketForecast } from "@/lib/actions";
-import { FinancialNewsOutput, ForecastMarketTrendsOutput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput } from "@/lib/types";
+import { type FinancialNewsOutput, type ForecastMarketTrendsOutput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -215,3 +215,5 @@ export function ExploreTab() {
     </div>
   );
 }
+
+    

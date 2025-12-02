@@ -11,7 +11,7 @@ import { generatePortfolioImprovements } from "@/ai/flows/generate-portfolio-imp
 import { generateCustomPlan } from "@/ai/flows/generate-custom-plan";
 import { generateRetirementPlan } from "@/ai/flows/generate-retirement-plan";
 import { forecastMarketTrends } from "@/ai/flows/forecast-market-trends";
-import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput, GenerateRetirementPlanInputSchema, type GenerateRetirementPlanInput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput } from "./types";
+import { wealthWisdomSchema, type WealthWisdomForm, InvestmentChatInputSchema, type InvestmentChatInput, GeneratePersonalizedRecommendationsOutput, ExplainInvestmentDecisionsOutput, GenerateEstatePlanInputSchema, type GenerateEstatePlanInput, GeneratePortfolioImprovementsInput, CustomPlanInputSchema, type CustomPlanInput, GenerateRetirementPlanInputSchema, type GenerateRetirementPlanInput, ForecastMarketTrendsInputSchema, type ForecastMarketTrendsInput, ForecastMarketTrendsOutput } from "./types";
 
 export async function getRecommendations(
   data: WealthWisdomForm
@@ -200,8 +200,7 @@ export async function getRetirementPlan(
   try {
     const response = await generateRetirementPlan(parsedData.data);
     return { success: true, data: response };
-  } catch (error) {
-    console.error("Error generating retirement plan:", error);
+  } catch (error) {    console.error("Error generating retirement plan:", error);
     const errorMessage = error instanceof Error ? error.message : "Failed to generate retirement plan. Please try again.";
     return { success: false, error: errorMessage };
   }
@@ -209,7 +208,7 @@ export async function getRetirementPlan(
 
 export async function getMarketForecast(
   data: ForecastMarketTrendsInput
-): Promise<{ success: boolean; data?: any; error?: string }> {
+): Promise<{ success: boolean; data?: ForecastMarketTrendsOutput; error?: string }> {
   const parsedData = ForecastMarketTrendsInputSchema.safeParse(data);
 
   if (!parsedData.success) {
@@ -225,3 +224,5 @@ export async function getMarketForecast(
     return { success: false, error: errorMessage };
   }
 }
+
+    

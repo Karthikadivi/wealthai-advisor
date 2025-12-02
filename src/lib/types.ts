@@ -193,3 +193,5 @@ export const ForecastMarketTrendsOutputSchema = z.object({
   dataSummary: z.string().describe("A brief summary of the historical data that was used for the forecast."),
 });
 export type ForecastMarketTrendsOutput = z.infer<typeof ForecastMarketTrendsOutputSchema>;
+
+    
